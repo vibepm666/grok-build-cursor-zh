@@ -93,7 +93,12 @@
     ["\"Sends now, interrupting the agent\"", "\"立即发送并打断智能体\""],
     ["\"Steer the agent without stopping it\"", "\"在不停止智能体的情况下插话\""],
     ["\"Stop the agent and send the message\"", "\"停止智能体并发送消息\""],
-    ["\"Queue\"", "\"队列\""]
+    ["\"Queue\"", "\"队列\""],
+    ["`Verify extension signatures when installing and loading extensions. May require an editor restart to take effect.${", "`安装和加载扩展时验证扩展签名，可能需要重启编辑器才能生效。${"],
+    ["\"Extension Security\"", "\"扩展安全\""],
+    ["\"Verify Extension Signatures\"", "\"验证扩展签名\""],
+    ["\" (controlled by admin)\"", "\"（由管理员控制）\""],
+    ["\"Extension signature verification is only available with the OpenVSX or Cursor marketplace. Your current marketplace does not support this feature.\"", "\"扩展签名验证仅在 OpenVSX 或 Cursor 市场可用，当前市场不支持该功能。\""]
   ],
   "dirs": [
     {
