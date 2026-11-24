@@ -102,7 +102,20 @@
     ["`Included in ${", "`套餐包含 ${"],
     ["\"Included Usage\"", "\"套餐包含用量\""],
     ["`Get ${", "`升级到 ${"],
-    ["\" used\"", "\" 已用\""]
+    ["\" used\"", "\" 已用\""],
+    ["\"Top up your balance to avoid interruptions.\"", "\"充值余额以避免服务中断。\""],
+    ["\"Auto top-up when balance is low\"", "\"余额低时自动充值\""],
+    ["\"Set Up\"", "\"设置\""],
+    ["\"Automatic top-ups\"", "\"自动充值\""],
+    ["\"Add credits when your balance is low.\"", "\"余额不足时自动添加积分。\""],
+    ["\"Top up when balance is below\"", "\"余额低于此值时充值\""],
+    ["\"Top up amount\"", "\"充值金额\""],
+    ["\"By clicking Buy credits, you allow us to charge your card in the amount above.\"", "\"点击「购买积分」即表示同意我们按上方金额从已绑定的卡扣款。\""],
+    ["\"By clicking Buy credits, you agree that we will charge the card you have on file for the amounts listed above and on a recurring basis for the top-up amount. To cancel, turn off in Settings.\"", "\"点击「购买积分」即表示同意我们按上方金额、并按充值金额周期性从已绑定的卡扣款。如需取消，请在设置中关闭自动充值。\""],
+    ["\"Top up your balance now?\"", "\"现在充值余额？\""],
+    ["\"Go back\"", "\"返回\""],
+    ["\"Save and top up\"", "\"保存并充值\""],
+    ["\"Your balance is already below <threshold>{threshold}</threshold>, so saving will immediately charge your payment method and add <amount>{amount}</amount> in credits.\"", "\"当前余额已低于 <threshold>{threshold}</threshold>，保存后将立即从支付方式扣款并增加 <amount>{amount}</amount> 积分。\""]
   ],
   "dirs": [
     {
