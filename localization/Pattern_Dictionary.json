@@ -1331,6 +1331,26 @@
       "regex": "^(\\d+)\\s*To-dos?$",
       "flags": "i",
       "replacement": "$1 条待办"
+    },
+    {
+      "regex": "^Model unavailable on (.+)$",
+      "flags": "i",
+      "replacement": "当前套餐 $1 不可用该模型"
+    },
+    {
+      "regex": "^(.+) includes (.+) with fixed settings\\. Switch to an included model to continue\\.$",
+      "flags": "i",
+      "replacement": "$1 套餐包含 $2（固定设置）。请切换到已包含的模型继续。"
+    },
+    {
+      "regex": "^Get more usage with (.+)$",
+      "flags": "i",
+      "replacement": "通过 $1 获得更多用量"
+    },
+    {
+      "regex": "^Switch to (Composer[\\w.\\- ]*)$",
+      "flags": "i",
+      "replacement": "切换到 $1"
     }
   ]
 }
