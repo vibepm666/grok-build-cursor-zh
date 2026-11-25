@@ -157,6 +157,25 @@
     ["`Queue`", "`队列`"],
     ["`Included in ${", "`套餐包含 ${"],
     ["`Included Usage`", "`套餐包含用量`"],
-    ["children:`used`", "children:`已用`"]
+    ["children:`used`", "children:`已用`"],
+    ["`${e} agents are still working`", "`${e} 个智能体仍在运行`"],
+    ["`1 agent is still working`", "`1 个智能体仍在运行`"],
+    ["`Agent is still working`", "`智能体仍在运行`"],
+    ["`Background subagent is still working`", "`后台子智能体仍在运行`"],
+    ["`${n} background subagents are still working`", "`${n} 个后台子智能体仍在运行`"],
+    ["`Cursor will pick this agent back up when you reopen.`", "`重新打开后 Cursor 会继续运行该智能体。`"],
+    ["`Cursor will pick these agents back up when you reopen.`", "`重新打开后 Cursor 会继续运行这些智能体。`"],
+    ["`${rg} will pick this agent back up when you reopen.`", "`重新打开后 ${rg} 会继续运行该智能体。`"],
+    ["`${rg} will pick these agents back up when you reopen.`", "`重新打开后 ${rg} 会继续运行这些智能体。`"],
+    ["`Resume agent automatically`", "`自动恢复智能体`"],
+    ["`Resume agents automatically`", "`自动恢复所有智能体`"],
+    ["`Stopping now will cancel the current task.`", "`现在停止会取消当前任务。`"],
+    ["`Stopping now will cancel their current tasks.`", "`现在停止会取消它们的当前任务。`"],
+    ["`Stopping now will kill the background terminal.`", "`现在停止会终止后台终端。`"],
+    ["`Stopping now will kill the background terminals.`", "`现在停止会终止这些后台终端。`"],
+    ["`Keep Running`", "`继续运行`"],
+    ["`Stop Agents and Quit`", "`停止智能体并退出`"],
+    ["`A running agent can keep working even when Cursor is closed. Is that okay?`", "`正在运行的智能体在 Cursor 关闭后仍可继续工作，可以吗？`"],
+    ["`Quit`", "`退出`"]
   ]
 }
