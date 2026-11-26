@@ -115,7 +115,11 @@
     ["\"Top up your balance now?\"", "\"现在充值余额？\""],
     ["\"Go back\"", "\"返回\""],
     ["\"Save and top up\"", "\"保存并充值\""],
-    ["\"Your balance is already below <threshold>{threshold}</threshold>, so saving will immediately charge your payment method and add <amount>{amount}</amount> in credits.\"", "\"当前余额已低于 <threshold>{threshold}</threshold>，保存后将立即从支付方式扣款并增加 <amount>{amount}</amount> 积分。\""]
+    ["\"Your balance is already below <threshold>{threshold}</threshold>, so saving will immediately charge your payment method and add <amount>{amount}</amount> in credits.\"", "\"当前余额已低于 <threshold>{threshold}</threshold>，保存后将立即从支付方式扣款并增加 <amount>{amount}</amount> 积分。\""],
+    ["\"Upgrade your plan\"", "\"升级方案\""],
+    ["\"Choose a plan with more usage\"", "\"选择用量更多的方案\""],
+    ["\"Upgrade Plan\"", "\"升级方案\""],
+    ["\"Upgrade your plan to run agents in the cloud.\"", "\"升级方案以在云端运行智能体。\""]
   ],
   "dirs": [
     {
@@ -176,6 +180,12 @@
     ["`Keep Running`", "`继续运行`"],
     ["`Stop Agents and Quit`", "`停止智能体并退出`"],
     ["`A running agent can keep working even when Cursor is closed. Is that okay?`", "`正在运行的智能体在 Cursor 关闭后仍可继续工作，可以吗？`"],
-    ["`Quit`", "`退出`"]
+    ["`Quit`", "`退出`"],
+    ["`Upgrade your plan`", "`升级方案`"],
+    ["`Choose a plan with more usage`", "`选择用量更多的方案`"],
+    ["`Upgrade your plan to run agents in the cloud.`", "`升级方案以在云端运行智能体。`"],
+    ["`Cloud agents require Pro`", "`云端智能体需要 Pro`"],
+    ["`Upgrade to Start`", "`升级到 Start`"],
+    ["`Upgrade to ${e.offer.name}`", "`升级到 ${e.offer.name}`"]
   ]
 }
