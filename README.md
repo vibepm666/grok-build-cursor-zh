@@ -28,11 +28,13 @@ Grok Build 官方目前已在智能体模式（Agent）中内置中文，但 **I
 
 ## 界面截图
 
-<img width="2002" height="1360" alt="Cursor exe_20260604_000934" src="https://github.com/user-attachments/assets/b043419d-3ab1-4d26-a36a-9618694df310" />
+<img width="1120" height="798" alt="Grok Build 汉化后主界面" src="screenshots/Cursor-dark-01.png" />
 
-<img width="2000" height="1360" alt="Cursor exe_20260604_000214" src="https://github.com/user-attachments/assets/3cd64d40-3d3b-435e-8a46-7bfa17c06434" />
+<img width="1120" height="795" alt="Grok Build 汉化后编辑器界面" src="screenshots/Cursor-dark-02.png" />
 
-<img width="2000" height="1360" alt="Cursor exe_20260604_001901" src="https://github.com/user-attachments/assets/d06f3f34-6896-470a-a75d-192cbdf268b5" />
+<img width="1120" height="795" alt="Grok Build 汉化后设置页" src="screenshots/Cursor-dark-03.png" />
+
+<img width="1120" height="795" alt="Grok Build 汉化后模型设置" src="screenshots/Cursor-dark-04.png" />
 
 
 ## 如何使用
