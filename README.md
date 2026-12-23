@@ -1,13 +1,15 @@
-# Cursor 深度汉化工具：一键把界面变成中文
+# Grok Build 深度汉化工具：一键把界面变成中文
 
-> 本工具面向日常使用 Cursor 的用户，在**不修改 Cursor 核心程序**的前提下，将界面中的英文菜单、按钮、提示和说明替换为中文，降低阅读和操作成本。已实现**编辑器模式（Editor）**和**智能体模式（Agent）**两种界面的全面汉化。
+> **更名说明**：Cursor 已更名为 **Grok Build**，本工具随之更名（原名「Cursor 深度汉化工具」）。脚本文件名、环境变量（如 `CURSOR_INSTALL_DIR`）及默认安装路径（如 `Cursor.exe`、`%APPDATA%\Cursor`）暂未变动，请以本机实际安装为准。
+
+> 本工具面向日常使用 Grok Build 的用户，在**不修改 Grok Build 核心程序**的前提下，将界面中的英文菜单、按钮、提示和说明替换为中文，降低阅读和操作成本。**目前官方智能体模式（Agent）已自带中文语言，本工具当前主要针对 IDE 编辑器模式（Editor）进行深度汉化**（并对少量残留英文提供补充翻译）。
 
 
 ## 工具介绍
 
-Cursor 官方目前尚未提供中文界面或汉化包。常见做法是安装 VS Code 汉化扩展，菜单、通用设置等会变成中文，但智能体侧栏、Cursor 设置、插件市场等 **Cursor 专有界面** 往往仍是英文，给习惯中文界面的用户增加了学习和使用成本。
+Grok Build 官方目前已在智能体模式（Agent）中内置中文，但 **IDE 编辑器模式（Editor）** 仍未提供完整的中文界面。常见做法是安装 VS Code 汉化扩展，标准菜单和通用设置会变成中文，但编辑器模式下的侧栏、Grok Build 设置、插件市场等 **Grok Build 专有界面** 往往仍是英文，给习惯中文界面的用户增加了学习和使用成本。
 
-**Cursor 深度汉化工具** 在自动安装 VS Code 汉化包的同时，向工作台注入带词典的运行时脚本，把 **Cursor 专有界面** 也替换成中文，让日常使用的界面尽量一眼能读懂。
+**Grok Build 深度汉化工具** 在自动安装 VS Code 汉化包的同时，向工作台注入带词典的运行时脚本，把 **Grok Build 专有界面** 也替换成中文，让日常使用的界面尽量一眼能读懂。
 
 ### 覆盖区域
 
@@ -18,10 +20,10 @@ Cursor 官方目前尚未提供中文界面或汉化包。常见做法是安装 
 
 ### 主要特点
 
-- **自动安装 VS Code 汉化包**：一键安装官方简体中文扩展（覆盖标准菜单、通用设置等）；如有更新，将自动根据 Cursor 内置 VS Code 版本下载匹配的语言包并安装，无需手动去扩展市场搜索安装。
-- **双层汉化，覆盖面更全**：通过注入脚本 + 本地词典，完整翻译 Cursor 专有界面，例如智能体侧栏、Cursor 设置（账户 / 模型 / 规则 / MCP）、插件市场、欢迎页、Git 面板及部分通知弹窗等。
-- **不改动界面逻辑，可一键还原**：主要修改工作台文件（如 `workbench.html`）；系统托盘菜单会替换主进程 `main.js` 中少量固定文案。需要英文时运行「取消汉化」脚本即可恢复；已安装的 VSCode汉化包 可保留。
-- **维护成本低**：Cursor 小版本更新后若有个别位置变回英文，再运行一次启动脚本即可，一般无需重装软件。
+- **自动安装 VS Code 汉化包**：一键安装官方简体中文扩展（覆盖标准菜单、通用设置等）；如有更新，将自动根据 Grok Build 内置 VS Code 版本下载匹配的语言包并安装，无需手动去扩展市场搜索安装。
+- **双层汉化，覆盖面更全**：通过注入脚本 + 本地词典，完整翻译 Grok Build 专有界面，例如智能体侧栏、Grok Build 设置（账户 / 模型 / 规则 / MCP）、插件市场、欢迎页、Git 面板及部分通知弹窗等。
+- **不改动界面逻辑，可一键还原**：主要修改工作台文件（如 `workbench.html`）；系统托盘菜单会替换主进程 `main.js` 中少量固定文案。需要英文时运行「取消汉化」脚本即可恢复；已安装的 VSCode 汉化包 可保留。
+- **维护成本低**：Grok Build 小版本更新后若有个别位置变回英文，再运行一次启动脚本即可，一般无需重装软件。
 - **其它说明**：日常点得到的界面大多已是中文；个别菜单、动态文案或新版本新增词条可能仍为英文，可在词典中补充后重新注入。Agent 对话与模型生成内容不属于界面汉化范围。
 
 ## 界面截图
@@ -41,18 +43,18 @@ Cursor 官方目前尚未提供中文界面或汉化包。常见做法是安装 
 
 1. 下载并解压汉化工具（内含 `启动汉化_Win.bat` / `启动汉化_Mac.sh` 等）。
 2. **Windows**：双击 `启动汉化_Win.bat`。**Mac / Linux**：在终端执行 `启动汉化_Mac.sh`。
-3. 脚本会安装语言包并注入汉化，按提示可选打开 Cursor。
-4. **完全退出并重启** Cursor（不要只重载窗口）。
+3. 脚本会安装语言包并注入汉化，按提示可选打开 Grok Build。
+4. **完全退出并重启** Grok Build（不要只重载窗口）。
 
-**Mac在终端中运行汉化脚本：**
+**Mac 在终端中运行汉化脚本：**
 1. 打开**终端**：按 `Cmd + 空格`，输入「终端」后回车。
-2. 在终端输入 `bash`加空格，再把 `启动汉化_Mac.sh` 拖入窗口补全路径后回车，输入`Y`进行汉化。
+2. 在终端输入 `bash` 加空格，再把 `启动汉化_Mac.sh` 拖入窗口补全路径后回车，输入 `Y` 进行汉化。
 
 **若安装后顶部菜单仍为英文**，请手动切换显示语言：
 1. 按 `Ctrl+Shift+P`（macOS：`Cmd+Shift+P`）打开**命令面板**
 2. 输入 `Configure Display Language`，选择 **配置显示语言**
 3. 在列表中选择 **中文(简体)**（`zh-cn`）
-4. 按提示**完全退出并重启** Cursor
+4. 按提示**完全退出并重启** Grok Build
 
 若没有 **中文(简体)** 选项，在扩展市场中搜索并安装 **Chinese (Simplified) Language Pack**，再重新执行上述步骤。
 
@@ -64,9 +66,9 @@ Windows 双击 `取消汉化_Win.bat`；Mac / Linux 运行 `取消汉化_Mac.sh`
 
 ## 路径配置
 
-默认自动检测 Cursor 安装位置，一般无需修改。
+默认自动检测 Grok Build 安装位置，一般无需修改。
 
-**Windows**：Cursor 装在非默认路径时，用记事本打开 `启动汉化_Win.bat`（取消汉化时改 `取消汉化_Win.bat`），在 `cd /d "%~dp0"` 后面增加一行：
+**Windows**：Grok Build 装在非默认路径时，用记事本打开 `启动汉化_Win.bat`（取消汉化时改 `取消汉化_Win.bat`），在 `cd /d "%~dp0"` 后面增加一行：
 
 ```bat
 set "CURSOR_INSTALL_DIR=D:\Program Files\cursor"
@@ -108,7 +110,7 @@ export CURSOR_USER_DATA_DIR="$HOME/Library/Application Support/Cursor"
 | `localization/Core_Dictionary.json` | 通用界面主词典（设置、Agent、菜单等） |
 | `localization/Partial_Fragments.json` | 设置页长句部分匹配（`TiHuan_BuFen_WenBen`） |
 | `localization/Dropdown_Fragments.json` | 下拉/快速选择文本片段（`FanYi_XiaLa_WenBen`） |
-| `localization/Cursor_Settings_Fragments.json` | Cursor 设置页 MCP/域名片段（`Cursor_SheZhi_*_SuiPian`） |
+| `localization/Cursor_Settings_Fragments.json` | Grok Build 设置页 MCP/域名片段（`Cursor_SheZhi_*_SuiPian`） |
 | `localization/runtime/helpers.js` | 通用 DOM 补丁辅助（`FanYi_Scope_*`、`FanYi_SheZhiGen_*`、`FanYi_Cursor_SheZhi_*`、`FanYi_ZiShu_QuYu`） |
 | `localization/runtime/keywords.js` | 合并后的 `QuanJu_BaoHan_GuanJianCi` 关键词表（按补丁标签引用） |
 | `localization/Pattern_Dictionary.json` | 动态文本正则替换规则 |
@@ -123,7 +125,7 @@ export CURSOR_USER_DATA_DIR="$HOME/Library/Application Support/Cursor"
 
 ## 维护翻译
 
-修改对应文件后，运行 `python Cursor_Localization_Tool.py` 并重启 Cursor。
+修改对应文件后，运行 `python Cursor_Localization_Tool.py` 并重启 Grok Build。
 
 | 维护对象 | 编辑文件 | 格式 |
 | --- | --- | --- |
@@ -151,7 +153,7 @@ localStorage.setItem('Cursor_Localization_Market_Translate', '0')  // 关闭市�
 localStorage.setItem('Cursor_Localization_Market_Online_Translate', '1')  // 开启在线翻译兜底
 ```
 
-修改后重启 Cursor。
+修改后重启 Grok Build。
 
 ## 工作原理（简述）
 
@@ -160,13 +162,13 @@ localStorage.setItem('Cursor_Localization_Market_Online_Translate', '1')  // 开
 | 层级 | 机制 | 覆盖范围 |
 | --- | --- | --- |
 | 官方语言包 | 自动安装 `VSCode-language-pack-zh-hans.vsix` | VS Code 标准菜单、设置项、内置扩展 |
-| 注入脚本 | `Cursor_Localization.js` 运行时替换 | Cursor 专有界面（智能体、市场、弹窗等） |
+| 注入脚本 | `Cursor_Localization.js` 运行时替换 | Grok Build 专有界面（智能体、市场、弹窗等） |
 
 执行步骤：
 
-1. 检测 Cursor 内置 VS Code 版本，必要时从市场自动下载匹配的 `VSCode-language-pack-zh-hans.vsix` 并覆盖根目录文件
+1. 检测 Grok Build 内置 VS Code 版本，必要时从市场自动下载匹配的 `VSCode-language-pack-zh-hans.vsix` 并覆盖根目录文件
 2. 安装/更新官方简体中文语言包，并设置 `locale.json` 为 `zh-cn`
-3. 桥接 Cursor 私有扩展翻译到语言包通道
+3. 桥接 Grok Build 私有扩展翻译到语言包通道
 4. 备份 `workbench.html`、`product.json`
 5. 生成 `Cursor_Localization.js` 并注入到 `workbench.html`
 6. 同步更新 `product.json` 中的文件校验值（避免「安装损坏」提示）
@@ -175,11 +177,11 @@ localStorage.setItem('Cursor_Localization_Market_Online_Translate', '1')  // 开
 
 ## 常见问题
 
-- **更新 Cursor 后汉化失效了**：重新再运行一次汉化脚本即可。
-- **已经执行汉化但是没有生效**：确认已完全重启了 Cursor。
+- **更新 Grok Build 后汉化失效了**：重新再运行一次汉化脚本即可。
+- **已经执行汉化但是没有生效**：确认已完全重启了 Grok Build。
 - **汉化后顶部菜单仍是英文**：按 `Ctrl+Shift+P`（Mac 用 `Cmd+Shift+P`）→ 输入「Configure Display Language」→ 选 **中文(简体) / zh-cn** → 再完全重启一次。如果没有 **中文(简体)** 选项，在扩展市场中搜索并安装 **Chinese (Simplified) Language Pack** 后重新设置。
-- **系统托盘右键菜单仍是英文**：托盘菜单在主进程 `main.js` 里。请**以管理员身份**重新运行汉化脚本，然后完全退出 Cursor（托盘图标也要关掉）再打开。Cursor 更新后需再运行一次。
-- **执行脚本找不到 Cursor**：一般是因为 Cursor 未装在默认目录中。用记事本打开 `启动汉化_Win.bat`（取消汉化时改 `取消汉化_Win.bat`），在 `cd /d "%~dp0"` 后面增加一行，指定 Cursor 安装目录，保存后重新运行启动脚本。
+- **系统托盘右键菜单仍是英文**：托盘菜单在主进程 `main.js` 里。请**以管理员身份**重新运行汉化脚本，然后完全退出 Grok Build（托盘图标也要关掉）再打开。Grok Build 更新后需再运行一次。
+- **执行脚本找不到 Grok Build**：一般是因为 Grok Build 未装在默认目录中。用记事本打开 `启动汉化_Win.bat`（取消汉化时改 `取消汉化_Win.bat`），在 `cd /d "%~dp0"` 后面增加一行，指定安装目录，保存后重新运行启动脚本。
 
 ```bat
 set "CURSOR_INSTALL_DIR=D:\Program Files\cursor"
@@ -187,7 +189,7 @@ set "CURSOR_INSTALL_DIR=D:\Program Files\cursor"
 
 Mac / Linux 可在 `启动汉化_Mac.sh` 开头增加 `export CURSOR_INSTALL_DIR="/Applications/Cursor.app"`，详见上文「路径配置」。
 
-- **执行脚本时仍然出错**：直接将汉化脚本拖入 Cursor 对话框，发送以下提示词：
+- **执行脚本时仍然出错**：直接将汉化脚本拖入 Grok Build 对话框，发送以下提示词：
 
 ```
 我需要安装这个汉化工具，汉化时出现了报错，帮我检查并重新执行脚本，我安装目录是：XXX
@@ -198,10 +200,10 @@ Mac / Linux 可在 `启动汉化_Mac.sh` 开头增加 `export CURSOR_INSTALL_DIR
 | 现象 | 处理 |
 | --- | --- |
 | 运行脚本报错 / 弹出 Microsoft Store / 汉化无输出 | 多半是 **未安装真正的 Python**，仅有 Windows「应用执行别名」占位程序。运行 `where python`，若路径为 `...\Microsoft\WindowsApps\python.exe` 即属此情况。从 [python.org](https://www.python.org/downloads/) 安装 Python 3（勾选 **Add python.exe to PATH**），或 `winget install Python.Python.3.12`；安装后重开终端，用 `python --version` 验证。可选：在 **设置 → 应用 → 高级应用设置 → 应用执行别名** 关闭 `python.exe` / `python3.exe` 商店快捷方式 |
-| 提示 installation appears to be corrupt / 安装已损坏 | 先运行 `修复校验_Win.bat` 或 `python Cursor_Localization_Tool.py --fix-checksum`；若提示权限不足，Windows 请**以管理员身份运行**启动/修复脚本；完成后完全重启 Cursor |
+| 提示 installation appears to be corrupt / 安装已损坏 | 先运行 `修复校验_Win.bat` 或 `python Cursor_Localization_Tool.py --fix-checksum`；若提示权限不足，Windows 请**以管理员身份运行**启动/修复脚本；完成后完全重启 Grok Build |
 | 标准菜单仍是英文（语言包未装上） | 确认网络可访问 VS Code 市场并重跑脚本；或手动将匹配版本的 VSIX 重命名为 `VSCode-language-pack-zh-hans.vsix` 放入根目录后重跑 |
-| 语言包自动安装失败 | 命令面板运行 **Extensions: Install from VSIX...** 安装根目录 VSIX，再运行 **Configure Display Language** 选 **zh-cn**，重启 Cursor |
-| 离线环境 | 从 [语言包市场页](https://marketplace.visualstudio.com/items?itemName=MS-CEINTL.vscode-language-pack-zh-hans) 下载与 Cursor 内置 VS Code 主版本一致的 VSIX（如 `1.105.1` 对应 `1.105.x`），重命名后放入根目录 |
+| 语言包自动安装失败 | 命令面板运行 **Extensions: Install from VSIX...** 安装根目录 VSIX，再运行 **Configure Display Language** 选 **zh-cn**，重启 Grok Build |
+| 离线环境 | 从 [语言包市场页](https://marketplace.visualstudio.com/items?itemName=MS-CEINTL.vscode-language-pack-zh-hans) 下载与 Grok Build 内置 VS Code 主版本一致的 VSIX（如 `1.105.1` 对应 `1.105.x`），重命名后放入根目录 |
 | 部分英文未翻译 | 在对应词典中补充条目后重新注入 |
-| Cursor 大版本升级后语言包报错 | 重新运行汉化脚本，会自动下载与新版 Cursor 匹配的语言包 |
+| Grok Build 大版本升级后语言包报错 | 重新运行汉化脚本，会自动下载与新版匹配的语言包 |
 | 需要恢复原版 | `取消汉化_Win.bat` 或 `--restore` |

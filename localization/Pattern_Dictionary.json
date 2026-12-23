@@ -1,6 +1,6 @@
 {
   "description": "动态文本正则替换（MoShi_FanYi）。",
-  "updatedAt": "2026-08-13",
+  "updatedAt": "2026-12-23",
   "patterns": [
     {
       "regex": "^(\\d+) requests? remaining$",
@@ -1326,8 +1326,8 @@
       "regex": "^Done (\\d+)$",
       "flags": "i",
       "replacement": "已完成 $1"
-    }
-    ,{
+    },
+    {
       "regex": "^(\\d+)\\s*To-dos?$",
       "flags": "i",
       "replacement": "$1 条待办"
@@ -1351,6 +1351,21 @@
       "regex": "^Switch to (Composer[\\w.\\- ]*)$",
       "flags": "i",
       "replacement": "切换到 $1"
+    },
+    {
+      "regex": "^(\\d+)\\s+reacted$",
+      "flags": "i",
+      "replacement": "$1 个回应"
+    },
+    {
+      "regex": "^You and 1 other$",
+      "flags": "i",
+      "replacement": "你和另外 1 人"
+    },
+    {
+      "regex": "^You and (\\d+) others$",
+      "flags": "i",
+      "replacement": "你和其他 $1 人"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "description": "设置页等长句的部分匹配替换（TiHuan_BuFen_WenBen）。修改后重新运行 Cursor_Localization_Tool.py 注入生效。",
-  "updatedAt": "2026-07-09",
+  "updatedAt": "2026-12-23",
   "entries": [
     [
       "Upgrade to ",
@@ -816,7 +816,7 @@
     ],
     [
       "You can also manage Privacy Mode in the",
-      "您也可以在 中管理隐私模式"
+      "您还可以在"
     ],
     [
       "Privacy Mode",
@@ -896,7 +896,75 @@
     ],
     [
       "Unify dashboard",
-      "Unify 控制面板"
+      "Unify 控制面板中管理隐私模式"
+    ],
+    [
+      "Your codebase, prompts, edits and other usage data will be stored and trained on by",
+      "您的代码库、提示词、编辑内容和其他使用数据将由"
+    ],
+    [
+      "Your prompts, edits and other usage data will be stored and trained on by",
+      "您的提示词、编辑内容和其他使用数据将由"
+    ],
+    [
+      " to improve the product.",
+      " 存储并用于训练，以改进产品。"
+    ],
+    [
+      "to improve the product.",
+      "存储并用于训练，以改进产品。"
+    ],
+    [
+      "Allow agent to switch to modes like Plan or Debug without asking. When off,",
+      "允许智能体在未经询问的情况下切换到 Plan 或 Debug 等模式。关闭时，"
+    ],
+    [
+      " asks first, but skips if unanswered within 15 seconds.",
+      " 会先询问，但如果 15 秒内未回答则跳过。"
+    ],
+    [
+      " asks first, but skips if unanswered within 15 seconds",
+      " 会先询问，但如果 15 秒内未回答则跳过"
+    ],
+    [
+      " syncs your local skills so they can be used with Cloud Agents. Turn this off to disable syncing.",
+      " 会将你的本地技能同步到云端供云智能体使用。关闭此项可禁用同步。"
+    ],
+    [
+      " syncs your local skills so they can be used with Cloud Agents",
+      " 会将你的本地技能同步到云端供云智能体使用"
+    ],
+    [
+      " periodically removes old worktrees to free disk space. Tune how aggressively cleanup runs.",
+      " 会定期移除旧工作树以释放磁盘空间。可调整清理执行的激进程度。"
+    ],
+    [
+      "You have not yet opened a folder.",
+      "尚未打开任何文件夹。"
+    ],
+    [
+      "Opening a folder will close all currently open editors.",
+      "打开文件夹将关闭所有当前打开的编辑器。"
+    ],
+    [
+      "To keep them open, add a folder instead.",
+      "若要保留它们，请改为添加文件夹。"
+    ],
+    [
+      "To customize Run and Debug,",
+      "要自定义运行和调试，"
+    ],
+    [
+      " and create a launch.json file.",
+      "并创建 launch.json 文件。"
+    ],
+    [
+      "Click to import all local ",
+      "点击以导入所有本地 "
+    ],
+    [
+      " extensions",
+      " 扩展"
     ]
   ]
 }

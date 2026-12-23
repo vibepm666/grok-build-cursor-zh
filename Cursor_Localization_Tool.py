@@ -270,6 +270,10 @@ JIAO_BEN_MU_LU = os.path.dirname(os.path.abspath(__file__))
 AD_POPUP_DICTIONARY_FILE = "Ad_Popup_Dictionary.json"
 PLUGIN_MARKETPLACE_DICTIONARY_FILE = "Plugin_Marketplace_Dictionary.json"
 HINTS_DICTIONARY_FILE = "Hints_Dictionary.json"
+MOLTEN_DICTIONARY_FILE = "Molten_Dictionary.json"
+MOLTEN_RUNTIME_FILE = "molten_runtime.js"
+MOLTEN_ZH_JS_FILE = "Cursor_Molten_Zh.js"
+MOLTEN_INJECTION_MARKER_HTML = "<!-- CURSOR_MOLTEN_LOCALIZATION_INJECTION -->"
 LOCALIZATION_DIR = os.path.join(JIAO_BEN_MU_LU, "localization")
 CORE_DICTIONARY_FILE = os.path.join(LOCALIZATION_DIR, "Core_Dictionary.json")
 PATTERN_DICTIONARY_FILE = os.path.join(LOCALIZATION_DIR, "Pattern_Dictionary.json")
@@ -796,6 +800,14 @@ def HuoQu_JS_LuJing():
     return os.path.join(HuoQu_GongZuoTai_LuJing(), LOCALIZATION_JS_FILE)
 
 
+def HuoQu_Molten_Renderer_LuJing():
+    """获取 Agent（molten）渲染层目录 resources/app/molten/dist/renderer"""
+    return os.path.join(
+        HuoQu_App_GenMuLu_LuJing(CURSOR_AN_ZHUANG_LU_JING),
+        "molten", "dist", "renderer",
+    )
+
+
 def HuoQu_BeiFen_LuJing():
     """获取备份文件路径"""
     return HuoQu_HTML_LuJing() + BEI_FEN_HOU_ZHUI
@@ -936,6 +948,10 @@ def YiChu_ZhenDuan_TongDao():
 
 MENU_HOOK_MARKER = "CURSOR_L10N_MENU_HOOK"  # main.js 原生菜单 label 翻译钩子
 MENU_PATCH_MARKER = "CURSOR_L10N_MENU_PATCH"  # mnemonicLabel 内的打点
+# 3.35.x / Grok Build：压缩函数名由 tJ 变为 Ere；保留旧锚点以兼容更早版本
+MENU_LABEL_ANCHOR_RE = re.compile(
+    r"mnemonicLabel\(e\)\{return ([A-Za-z_$][\w$]*)\(e,!this\.currentEnableMenuBarMnemonics\)\}"
+)
 MENU_LABEL_ANCHOR = "mnemonicLabel(e){return tJ(e,!this.currentEnableMenuBarMnemonics)}"
 
 MENU_QIANZHUI_FANXIANG = {
@@ -1022,15 +1038,18 @@ def ZhuRu_CaiDan_BiaoQian_HanHua():
 
     GaiDong = False
     if MENU_PATCH_MARKER not in NeiRong:
-        if MENU_LABEL_ANCHOR not in NeiRong:
+        PiPei = MENU_LABEL_ANCHOR_RE.search(NeiRong)
+        if not PiPei:
             print("[菜单] 未匹配到 mnemonicLabel，跳过（Cursor 版本可能已改结构）")
             return False
+        HanShuMing = PiPei.group(1)
         Xin_Anchor = (
             "mnemonicLabel(e){/* " + MENU_PATCH_MARKER + " */"
             "try{e=L10N_CAIDAN(e)}catch(_l10n){}"
-            "return tJ(e,!this.currentEnableMenuBarMnemonics)}"
+            f"return {HanShuMing}(e,!this.currentEnableMenuBarMnemonics)}}"
         )
-        NeiRong = NeiRong.replace(MENU_LABEL_ANCHOR, Xin_Anchor, 1)
+        NeiRong = NeiRong[:PiPei.start()] + Xin_Anchor + NeiRong[PiPei.end():]
+        print(f"[菜单] 已匹配 mnemonicLabel 锚点（{HanShuMing}）")
         GaiDong = True
 
     if MENU_HOOK_MARKER not in NeiRong:
@@ -1113,7 +1132,9 @@ def DuQu_Bundle_TiHuan():
 def YingYong_Bundle_TiHuan(NeiRong, TiHuan, FanXiang=False):
     """在 bundle 文本上应用或还原字面量替换。返回 (新文本, 替换条目数)。"""
     CiShu = 0
-    for YingWen, ZhongWen in TiHuan:
+    # 还原时必须逆序：正序会出现「部分词条先被替换掉，导致长词条匹配不上」并残留中英混合文案
+    CiShu_LieBiao = list(reversed(TiHuan)) if FanXiang else TiHuan
+    for YingWen, ZhongWen in CiShu_LieBiao:
         Yuan, MuBiao = (ZhongWen, YingWen) if FanXiang else (YingWen, ZhongWen)
         if Yuan not in NeiRong:
             continue
@@ -1129,12 +1150,24 @@ def HuoQu_Bundle_LuJing(XiangDuiLuJing):
 
 
 def ZhuRu_Bundle_HanHua():
-    """替换 workbench bundle 内受控重建组件的固定英文文案。"""
+    """替换 workbench bundle 内受控重建组件的固定英文文案。
+    自动扫描 out/vs/workbench/ 下所有 workbench.*.js，不再硬编码文件名。"""
     WenJianLieBiao, TiHuan = DuQu_Bundle_TiHuan()
     if not TiHuan:
         return False
     ZongCiShu = 0
-    for XiangDui in WenJianLieBiao:
+    GenMuLu = HuoQu_App_GenMuLu_LuJing(CURSOR_AN_ZHUANG_LU_JING)
+    Workbench_MuLu = os.path.join(GenMuLu, "out", "vs", "workbench")
+    # 自动探测所有 workbench.*.js
+    ZiDong_TanCe = []
+    if os.path.isdir(Workbench_MuLu):
+        for WenJianMing in os.listdir(Workbench_MuLu):
+            if WenJianMing.startswith("workbench.") and WenJianMing.endswith(".js"):
+                XiangDui = "out/vs/workbench/" + WenJianMing
+                ZiDong_TanCe.append(XiangDui)
+    # 合并硬编码清单与自动探测（去重）
+    SuoYou_WenJian = list(dict.fromkeys(WenJianLieBiao + ZiDong_TanCe))
+    for XiangDui in SuoYou_WenJian:
         LuJing = HuoQu_Bundle_LuJing(XiangDui)
         if not os.path.isfile(LuJing):
             continue
@@ -1191,104 +1224,124 @@ def HuiFu_Bundle_HanHua():
     return True
 
 
-def HuoQu_Molten_MuLu_LuJing():
-    """返回 molten 渲染层资源目录的绝对路径（不存在则返回空串）。"""
-    GenMuLu = HuoQu_App_GenMuLu_LuJing(CURSOR_AN_ZHUANG_LU_JING)
-    return os.path.join(GenMuLu, "molten", "dist", "renderer", "assets")
 
 
-def DuQu_Bundle_MuLu_TiHuan():
-    """读取 bundle 目录级替换表：[(目录相对路径, [扩展名...], [[en, zh], ...]), ...]"""
-    if not os.path.isfile(BUNDLE_REPLACEMENTS_FILE):
-        return []
-    with open(BUNDLE_REPLACEMENTS_FILE, "r", encoding="utf-8") as WenJian:
-        ShuJu = json.load(WenJian)
-    TiHuan = []
-    for Xiang in ShuJu.get("dirReplacements") or []:
-        if isinstance(Xiang, (list, tuple)) and len(Xiang) >= 2 and Xiang[0] and Xiang[1]:
-            TiHuan.append([str(Xiang[0]), str(Xiang[1])])
-    MuLu = []
-    for Xiang in ShuJu.get("dirs") or []:
-        if isinstance(Xiang, dict) and Xiang.get("path"):
-            Kuozhan = [".js"]
-            if isinstance(Xiang.get("extensions"), list) and Xiang["extensions"]:
-                Kuozhan = [str(x) for x in Xiang["extensions"]]
-            MuLu.append((str(Xiang["path"]), Kuozhan))
-    return MuLu, TiHuan
-
-
-def ZhuRu_Molten_TiHuan():
-    """对 molten 渲染层资源目录内脚本应用字面量替换（文件名带哈希，需目录扫描）。"""
-    MuLu, TiHuan = DuQu_Bundle_MuLu_TiHuan()
-    if not MuLu or not TiHuan:
-        return True
-    GenMuLu = HuoQu_App_GenMuLu_LuJing(CURSOR_AN_ZHUANG_LU_JING)
-    ZongCiShu = 0
-    GaiWenJian = 0
-    for XiangDui, Kuozhan in MuLu:
-        MuLu_LuJing = os.path.join(GenMuLu, *XiangDui.replace("/", os.sep).split(os.sep))
-        if not os.path.isdir(MuLu_LuJing):
-            continue
-        for WenJianMing in sorted(os.listdir(MuLu_LuJing)):
-            if not any(WenJianMing.endswith(x) for x in Kuozhan):
-                continue
-            LuJing = os.path.join(MuLu_LuJing, WenJianMing)
-            try:
-                NeiRong, HuanHang = DuQu_WenBen_BaoLiu_HuanHang(LuJing)
-            except OSError:
-                continue
-            XinWenBen, CiShu = YingYong_Bundle_TiHuan(NeiRong, TiHuan, FanXiang=False)
-            if CiShu == 0:
-                continue
-            try:
-                XieRu_WenBen_BaoLiu_HuanHang(LuJing, XinWenBen, HuanHang)
-            except OSError as CuoWu:
-                print(f"[molten] 无法写入 {WenJianMing}: {CuoWu}")
-                continue
-            ZongCiShu += CiShu
-            GaiWenJian += 1
-    if ZongCiShu:
-        print(f"[molten] 共替换 {ZongCiShu} 处字面量，涉及 {GaiWenJian} 个文件")
-    else:
-        print("[molten] 未匹配到 molten 文案，跳过")
-    return True
-
-
-def HuiFu_Molten_TiHuan():
-    """把 molten 渲染层资源目录内的中文文案还原为英文。"""
-    MuLu, TiHuan = DuQu_Bundle_MuLu_TiHuan()
-    if not MuLu or not TiHuan:
-        return True
-    GenMuLu = HuoQu_App_GenMuLu_LuJing(CURSOR_AN_ZHUANG_LU_JING)
-    ZongCiShu = 0
-    for XiangDui, Kuozhan in MuLu:
-        MuLu_LuJing = os.path.join(GenMuLu, *XiangDui.replace("/", os.sep).split(os.sep))
-        if not os.path.isdir(MuLu_LuJing):
-            continue
-        for WenJianMing in sorted(os.listdir(MuLu_LuJing)):
-            if not any(WenJianMing.endswith(x) for x in Kuozhan):
-                continue
-            LuJing = os.path.join(MuLu_LuJing, WenJianMing)
-            try:
-                NeiRong, HuanHang = DuQu_WenBen_BaoLiu_HuanHang(LuJing)
-            except OSError:
-                continue
-            XinWenBen, CiShu = YingYong_Bundle_TiHuan(NeiRong, TiHuan, FanXiang=True)
-            if CiShu == 0:
-                continue
-            try:
-                XieRu_WenBen_BaoLiu_HuanHang(LuJing, XinWenBen, HuanHang)
-            except OSError:
-                continue
-            ZongCiShu += CiShu
-    if ZongCiShu:
-        print(f"[molten] 已还原 {ZongCiShu} 处文案")
-    return True
 
 
 # ============================================================
 # ★★★ 注入与恢复函数 ★★★
 # ============================================================
+
+def DuQu_Molten_CiDian():
+    """读取 Agent 补充词典，返回 (dict, patterns)。"""
+    LuJing = os.path.join(LOCALIZATION_DIR, MOLTEN_DICTIONARY_FILE)
+    if not os.path.isfile(LuJing):
+        return {}, []
+    with open(LuJing, "r", encoding="utf-8") as WenJian:
+        ShuJu = json.load(WenJian)
+    ZiDian = {}
+    for Xiang in ShuJu.get("entries", []):
+        if isinstance(Xiang, (list, tuple)) and len(Xiang) >= 2:
+            ZiDian[str(Xiang[0])] = str(Xiang[1])
+    MoShi = []
+    for Xiang in ShuJu.get("patterns", []):
+        if isinstance(Xiang, dict) and Xiang.get("regex"):
+            MoShi.append({
+                "regex": str(Xiang.get("regex")),
+                "flags": str(Xiang.get("flags", "")),
+                "replace": str(Xiang.get("replace", "")),
+            })
+    return ZiDian, MoShi
+
+
+def ShengCheng_Molten_JS_DaiMa():
+    """根据 Molten_Dictionary.json 与 molten_runtime.js 生成 Agent 渲染层翻译脚本。"""
+    LuJing_YunXing = os.path.join(LOCALIZATION_DIR, MOLTEN_RUNTIME_FILE)
+    if not os.path.isfile(LuJing_YunXing):
+        raise FileNotFoundError(f"未找到 Agent 渲染层模板 {LuJing_YunXing}")
+    with open(LuJing_YunXing, "r", encoding="utf-8") as WenJian:
+        DaiMa = WenJian.read()
+    ZiDian, MoShi = DuQu_Molten_CiDian()
+    if not ZiDian:
+        return None
+    DaiMa = DaiMa.replace("/*__MOLTEN_DICT__*/", json.dumps(ZiDian, ensure_ascii=False))
+    DaiMa = DaiMa.replace("/*__MOLTEN_PATTERNS__*/", json.dumps(MoShi, ensure_ascii=False))
+    return DaiMa
+
+
+def XieRu_Molten_Zh_JS():
+    """写入 Agent（molten）渲染层补充汉化脚本。"""
+    MuLu = HuoQu_Molten_Renderer_LuJing()
+    if not os.path.isdir(MuLu):
+        print("[Agent] 未找到 molten 渲染层目录，跳过")
+        return False
+    DaiMa = ShengCheng_Molten_JS_DaiMa()
+    if not DaiMa:
+        print("[Agent] 补充词典为空，跳过")
+        return False
+    LuJing = os.path.join(MuLu, MOLTEN_ZH_JS_FILE)
+    with open(LuJing, "w", encoding="utf-8", newline="\n") as WenJian:
+        WenJian.write(DaiMa)
+    ZiDian, _ = DuQu_Molten_CiDian()
+    print(f"[Agent] 已写入 {len(ZiDian)} 条补充译文: {LuJing}")
+    JiaoYan_JS_YuFa(LuJing)
+    return True
+
+
+def ZhuRu_Molten_HTML():
+    """把 Agent 补充汉化脚本注入 molten 渲染层的 HTML 页面。"""
+    MuLu = HuoQu_Molten_Renderer_LuJing()
+    if not os.path.isdir(MuLu):
+        return False
+    BiaoJi = MOLTEN_INJECTION_MARKER_HTML
+    JiaoBen = f'<script src="./{MOLTEN_ZH_JS_FILE}"></script>'
+    HuoQu = 0
+    for Ming in ("index.html", "popout-board-window.html", "popout-chat-window.html"):
+        LuJing = os.path.join(MuLu, Ming)
+        if not os.path.isfile(LuJing):
+            continue
+        NeiRong, HuanHang = DuQu_WenBen_BaoLiu_HuanHang(LuJing)
+        if JiaoBen in NeiRong:
+            continue
+        Duan = f'\n    {BiaoJi}\n    {JiaoBen}\n'
+        if "</body>" in NeiRong:
+            NeiRong = NeiRong.replace("</body>", f"</body>{Duan}", 1)
+        else:
+            NeiRong = NeiRong.replace("</html>", f"{Duan}\n</html>", 1)
+        XieRu_WenBen_BaoLiu_HuanHang(LuJing, NeiRong, HuanHang)
+        HuoQu += 1
+    if HuoQu:
+        print(f"[Agent] 已在 {HuoQu} 个 molten 页面注入补充汉化脚本引用")
+    return HuoQu > 0
+
+
+def ShanChu_Molten_ZhuRu():
+    """移除 molten 页面中的补充汉化脚本引用及脚本文件。"""
+    MuLu = HuoQu_Molten_Renderer_LuJing()
+    if not os.path.isdir(MuLu):
+        return False
+    BiaoJi = MOLTEN_INJECTION_MARKER_HTML
+    JiaoBen = f'<script src="./{MOLTEN_ZH_JS_FILE}"></script>'
+    QingLi = 0
+    for Ming in ("index.html", "popout-board-window.html", "popout-chat-window.html"):
+        LuJing = os.path.join(MuLu, Ming)
+        if not os.path.isfile(LuJing):
+            continue
+        NeiRong, HuanHang = DuQu_WenBen_BaoLiu_HuanHang(LuJing)
+        HangLie = NeiRong.splitlines(keepends=True)
+        XinHang = [Hang for Hang in HangLie if BiaoJi not in Hang and JiaoBen not in Hang]
+        Xin = "".join(XinHang)
+        if Xin != NeiRong:
+            XieRu_WenBen_BaoLiu_HuanHang(LuJing, Xin, HuanHang)
+            QingLi += 1
+    LuJing_Js = os.path.join(MuLu, MOLTEN_ZH_JS_FILE)
+    if os.path.isfile(LuJing_Js):
+        os.remove(LuJing_Js)
+        print(f"[清理] 已删除脚本: {LuJing_Js}")
+    if QingLi:
+        print(f"[恢复] 已清理 {QingLi} 个 molten 页面注入引用")
+    return QingLi > 0
+
 
 def JianCha_YiZhuRu():
     """检查是否已经注入过翻译脚本"""
@@ -1592,7 +1645,7 @@ def HuoQu_NLS_Messages_LuJing():
 
 
 def JiSuan_NLS_FanYi_SuoYin():
-    """把 Core 词典按英文整句映射到 nls.messages.json 的索引，返回 [(索引, 中文)]。"""
+    """把 Core 词典按英文整句（含 {0} 占位符与 markdown 链接模板）映射到 nls.messages.json 的索引。"""
     LuJing = HuoQu_NLS_Messages_LuJing()
     if not os.path.isfile(LuJing):
         print(f"[警告] 未找到 nls.messages.json: {LuJing}")
@@ -1609,8 +1662,6 @@ def JiSuan_NLS_FanYi_SuoYin():
             continue
         if re.search(r"[\u4e00-\u9fff]", YingWen):
             continue
-        if "{" in YingWen or "}" in YingWen:
-            continue
         HouXuan = YingWen
         if HouXuan.startswith("&&"):
             HouXuan = HouXuan[2:]
@@ -1619,10 +1670,12 @@ def JiSuan_NLS_FanYi_SuoYin():
         # 助记符可能出现在词中间（如 Select &&All），统一剥离后再查词典
         HouXuan = re.sub(r"&&", "", HouXuan)
         HouXuan = re.sub(r"\s+", " ", HouXuan).strip()
-        if not HouXuan or len(HouXuan) > 60:
+        DaiZhanWei = ("{" in YingWen or "[" in YingWen)
+        ZuiDa = 300 if DaiZhanWei else 60
+        if not HouXuan or len(HouXuan) > ZuiDa and len(YingWen) > ZuiDa:
             continue
-        ZhongWen = CiDian.get(HouXuan)
-        if not ZhongWen or ZhongWen == HouXuan:
+        ZhongWen = CiDian.get(YingWen) or CiDian.get(HouXuan)
+        if not ZhongWen or ZhongWen == HouXuan or ZhongWen == YingWen:
             continue
         JieGuo.append((SuoYin, ZhongWen))
     return JieGuo
@@ -1885,15 +1938,42 @@ def ChaXun_ShiChang_BanBenLieBiao():
     return [Xiang.get("version") for Xiang in KuoZhanLieBiao[0].get("versions", []) if Xiang.get("version")]
 
 
+def _BanBen_ZhuCiYao_YuanZu(BanBen):
+    """把版本串解析为 (major, minor) 元组，供比较；无法解析则返回 None。"""
+    if not BanBen:
+        return None
+    BuFen = str(BanBen).strip().split(".")
+    if len(BuFen) < 2:
+        return None
+    try:
+        return (int(BuFen[0]), int(BuFen[1]))
+    except ValueError:
+        return None
+
+
 def XuanZe_PiPei_ShiChang_BanBen(CursorVSCodeBanBen, BanBenLieBiao):
-    """在市场版本列表中选取与 Cursor vscodeVersion 主版本匹配的最新包。"""
+    """在市场版本列表中选取与 Cursor vscodeVersion 匹配的最新包。
+    优先精确匹配 major.minor；若无精确匹配，降级到最近的低版本（如 1.150 无包时用 1.148）。"""
     QianZhui = JieXi_ZhuCiYao_BanBen(CursorVSCodeBanBen)
     if not QianZhui:
         return None
+    # 精确匹配
     for BanBen in BanBenLieBiao:
         if str(BanBen).startswith(QianZhui + "."):
             return BanBen
-    return None
+    # 降级匹配：按 (major, minor) 比较，取 <= 目标版本的最大值
+    MuBiao = _BanBen_ZhuCiYao_YuanZu(QianZhui)
+    if not MuBiao:
+        return None
+    HouXuan = []
+    for BanBen in BanBenLieBiao:
+        DangQian = _BanBen_ZhuCiYao_YuanZu(BanBen)
+        if DangQian and DangQian <= MuBiao:
+            HouXuan.append((DangQian, BanBen))
+    if not HouXuan:
+        return None
+    HouXuan.sort(key=lambda x: x[0], reverse=True)
+    return HouXuan[0][1]
 
 
 def XiaZai_ShiChang_VSIX(BanBen, MuBiaoLuJing):
@@ -2058,6 +2138,122 @@ def HuoQu_YuYan_Bao_PeiZhi_LuJing():
     return os.path.join(CURSOR_SHU_JU_LU_JING, "languagepacks.json")
 
 
+def HuoQu_YuYan_Bao_KuoZhan_GenMuLu():
+    """Cursor/VS Code 语言包扩展安装根目录（~/.cursor/extensions）。"""
+    return os.path.join(os.path.expanduser("~"), ".cursor", "extensions")
+
+
+def ChaZhao_ZuiXin_YuYan_Bao_MuLu():
+    """在扩展目录中查找已安装的最新简体中文语言包目录。"""
+    Gen = HuoQu_YuYan_Bao_KuoZhan_GenMuLu()
+    if not os.path.isdir(Gen):
+        return None, None
+    QianZhui = f"{LANGUAGE_PACK_PUBLISHER}.{LANGUAGE_PACK_EXTENSION}-".lower()
+    HouXuan = []
+    for Ming in os.listdir(Gen):
+        if not Ming.lower().startswith(QianZhui):
+            continue
+        LuJing = os.path.join(Gen, Ming)
+        if not os.path.isdir(LuJing):
+            continue
+        BanBen = Ming[len(QianZhui):] if len(Ming) > len(QianZhui) else ""
+        # 优先读 package.json 版本
+        try:
+            with open(os.path.join(LuJing, "package.json"), "r", encoding="utf-8") as WenJian:
+                BanBen = json.load(WenJian).get("version") or BanBen
+        except Exception:
+            pass
+        YuanZu = _BanBen_ZhuCiYao_YuanZu(BanBen)
+        if not YuanZu:
+            continue
+        # 用完整版本串再拆第三段作次要排序键
+        BuFen = str(BanBen).split(".")
+        ShiJian = 0
+        try:
+            if len(BuFen) >= 3:
+                ShiJian = int("".join(c for c in BuFen[2] if c.isdigit()) or "0")
+        except ValueError:
+            ShiJian = 0
+        HouXuan.append((YuanZu + (ShiJian,), BanBen, LuJing))
+    if not HouXuan:
+        return None, None
+    HouXuan.sort(key=lambda x: x[0], reverse=True)
+    return HouXuan[0][2], HouXuan[0][1]
+
+
+def ShuaXin_YuYan_Bao_PeiZhi_LuJing():
+    """若 languagepacks.json 仍指向旧版语言包目录，切换到已安装的最新版。"""
+    XinXi, LuJing = DuQu_YuYan_Bao_PeiZhi()
+    Jian, PeiZhi = HuoQu_JianTiZhongWen_PeiZhi(XinXi)
+    if not Jian or not PeiZhi:
+        return False
+    XinMuLu, XinBanBen = ChaZhao_ZuiXin_YuYan_Bao_MuLu()
+    if not XinMuLu or not XinBanBen:
+        return False
+    FanYi = PeiZhi.get("translations") or {}
+    ZhuFanYi = FanYi.get("vscode") or ""
+    if not ZhuFanYi:
+        return False
+    JiuMuLu = os.path.dirname(ZhuFanYi)
+    if os.path.normcase(os.path.abspath(JiuMuLu)) == os.path.normcase(os.path.abspath(os.path.join(XinMuLu, "translations"))):
+        return False
+    if not os.path.isfile(os.path.join(XinMuLu, "translations", "main.i18n.json")):
+        print(f"[语言包] 新语言包缺少 main.i18n.json，跳过切换: {XinMuLu}")
+        return False
+
+    # 迁移私有扩展桥接文件
+    Jiu_Tr = JiuMuLu
+    Xin_Tr = os.path.join(XinMuLu, "translations")
+    os.makedirs(Xin_Tr, exist_ok=True)
+    if os.path.isdir(Jiu_Tr):
+        for Ming in os.listdir(Jiu_Tr):
+            if Ming.endswith(".i18n.json") and (
+                Ming.startswith("anysphere.") or Ming.startswith("inspecta.")
+            ):
+                Yuan = os.path.join(Jiu_Tr, Ming)
+                MuBiao = os.path.join(Xin_Tr, Ming)
+                try:
+                    if not os.path.exists(MuBiao) or open(Yuan, "rb").read() != open(MuBiao, "rb").read():
+                        shutil.copy2(Yuan, MuBiao)
+                except OSError:
+                    pass
+
+    WenBen = json.dumps(XinXi, ensure_ascii=False)
+    WenBen = WenBen.replace(os.path.basename(os.path.dirname(JiuMuLu)), os.path.basename(XinMuLu))
+    # 顺带替换版本号字段（旧路径目录名中的版本）
+    JiuBanBen = os.path.basename(os.path.dirname(JiuMuLu))
+    QianZhui = f"{LANGUAGE_PACK_PUBLISHER}.{LANGUAGE_PACK_EXTENSION}-"
+    if JiuBanBen.lower().startswith(QianZhui.lower()):
+        JiuVer = JiuBanBen[len(QianZhui):]
+        if JiuVer and JiuVer != XinBanBen:
+            WenBen = WenBen.replace(JiuVer, XinBanBen)
+    try:
+        XinXi2 = json.loads(WenBen)
+    except json.JSONDecodeError:
+        print("[语言包] 切换 languagepacks.json 路径失败（JSON 解析错误）")
+        return False
+    Jian2, PeiZhi2 = HuoQu_JianTiZhongWen_PeiZhi(XinXi2)
+    if PeiZhi2:
+        for Ext in PeiZhi2.get("extensions") or []:
+            BiaoShi = (Ext.get("extensionIdentifier") or {}).get("id", "")
+            if BiaoShi.lower() == LANGUAGE_PACK_ID.lower():
+                Ext["version"] = XinBanBen
+        # 用新 main 文件刷新 hash，避免仍指向旧缓存
+        XinMain = (PeiZhi2.get("translations") or {}).get("vscode")
+        if XinMain and os.path.isfile(XinMain):
+            try:
+                import hashlib
+                with open(XinMain, "rb") as WenJian:
+                    PeiZhi2["hash"] = hashlib.md5(WenJian.read()).hexdigest()
+            except OSError:
+                pass
+    with open(LuJing, "w", encoding="utf-8") as WenJian:
+        json.dump(XinXi2, WenJian, ensure_ascii=False, indent=2)
+        WenJian.write("\n")
+    print(f"[语言包] 已将 languagepacks.json 切换到 {XinBanBen}")
+    return True
+
+
 def DuQu_YuYan_Bao_PeiZhi():
     """读取 languagepacks.json"""
     LuJing = HuoQu_YuYan_Bao_PeiZhi_LuJing()
@@ -2086,8 +2282,58 @@ def HuoQu_JianTiZhongWen_PeiZhi(XinXi):
     return None, None
 
 
+def BuQi_YinShe_YiJie_YuYan_Bao_FanYi():
+    """把旧语言包中 electron-browser 模块译文复制到新版 electron-sandbox 键名，修复原生对话框等主进程文案。"""
+    XinXi, LuJing = DuQu_YuYan_Bao_PeiZhi()
+    Jian, PeiZhi = HuoQu_JianTiZhongWen_PeiZhi(XinXi)
+    if not Jian or not PeiZhi:
+        return 0
+    ZhuFanYi = (PeiZhi.get("translations") or {}).get("vscode")
+    if not ZhuFanYi or not os.path.isfile(ZhuFanYi):
+        return 0
+    try:
+        with open(ZhuFanYi, "r", encoding="utf-8") as WenJian:
+            Bao = json.load(WenJian)
+        NeiRong = Bao.get("contents")
+        if not isinstance(NeiRong, dict):
+            return 0
+    except Exception as CuoWu:
+        print(f"[语言包] 读取主进程译文失败，跳过键名补齐: {CuoWu}")
+        return 0
+
+    LuJing_Keys = os.path.join(HuoQu_App_GenMuLu_LuJing(CURSOR_AN_ZHUANG_LU_JING), "out", "nls.keys.json")
+    if not os.path.isfile(LuJing_Keys):
+        return 0
+    try:
+        with open(LuJing_Keys, "r", encoding="utf-8") as WenJian:
+            Keys = json.load(WenJian)
+    except Exception:
+        return 0
+
+    BuQi = 0
+    for Xiang in Keys:
+        if not isinstance(Xiang, list) or len(Xiang) < 1:
+            continue
+        MoKuai = Xiang[0]
+        if "electron-sandbox" not in MoKuai or MoKuai in NeiRong:
+            continue
+        JiuMoKuai = MoKuai.replace("electron-sandbox", "electron-browser")
+        if JiuMoKuai in NeiRong:
+            NeiRong[MoKuai] = NeiRong[JiuMoKuai]
+            BuQi += 1
+
+    if BuQi:
+        Bao["contents"] = NeiRong
+        with open(ZhuFanYi, "w", encoding="utf-8") as WenJian:
+            json.dump(Bao, WenJian, ensure_ascii=False, separators=(",", ":"))
+        print(f"[语言包] 已补齐 {BuQi} 个因模块路径更名失效的主进程译文键")
+    return BuQi
+
+
 def XieRu_KuoZhan_FanYi_QiaoJie():
     """把 Cursor 私有扩展翻译接到现有 zh-cn 语言包通道"""
+    ShuaXin_YuYan_Bao_PeiZhi_LuJing()
+    BuQi_YinShe_YiJie_YuYan_Bao_FanYi()
     XinXi, LuJing = DuQu_YuYan_Bao_PeiZhi()
     Jian, PeiZhi = HuoQu_JianTiZhongWen_PeiZhi(XinXi)
     if not Jian or not PeiZhi:
@@ -2212,7 +2458,7 @@ def HuiFu_YuanShi():
 
     HuiFu_Bundle_HanHua()
 
-    HuiFu_Molten_TiHuan()
+    ShanChu_Molten_ZhuRu()
 
     HuiFu_JiaoYan_Zhi()
 
@@ -2275,13 +2521,14 @@ def ZhuChengXu():
         XieRu_FanYi_JS()
         XieRu_NLS_Zh_JS()
         QueBao_NLS_HTML_ZhuRu()
+        XieRu_Molten_Zh_JS()
+        ZhuRu_Molten_HTML()
         ZhuRu_ZhenDuan_TongDao()
         ZhuRu_CaiDan_BiaoQian_HanHua()
         ZhuRu_Menu_ZhenDuan_Hook()
         ShanChu_JiuBan_JS()
         ZhuRu_TuoPan_HanHua()
         ZhuRu_Bundle_HanHua()
-        ZhuRu_Molten_TiHuan()
         GengXin_JiaoYan_Zhi()
         print("\n[完成] 语言包与脚本已更新！请完全退出并重启 Cursor 生效。")
         return
@@ -2295,9 +2542,10 @@ def ZhuChengXu():
     print("[步骤 4/4] 注入 HTML 引用...")
     ZhuRu_HTML()
     QueBao_NLS_HTML_ZhuRu()
+    XieRu_Molten_Zh_JS()
+    ZhuRu_Molten_HTML()
     ZhuRu_TuoPan_HanHua()
     ZhuRu_Bundle_HanHua()
-    ZhuRu_Molten_TiHuan()
     GengXin_JiaoYan_Zhi()
 
     print("\n" + "=" * 60)

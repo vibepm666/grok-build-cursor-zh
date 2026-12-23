@@ -58,6 +58,23 @@
         if (normalized !== trimmed && FanYi_CiDian.has(normalized)) return FanYi_CiDian.get(normalized);
         if (quoteNorm !== normalized && FanYi_CiDian.has(quoteNorm)) return FanYi_CiDian.get(quoteNorm);
 
+        // Grok Build 更名兜底：用旧 Cursor 词条命中后还原文案中的品牌名
+        var legacyText = ZhuanHuan_Grok_Wei_Cursor(trimmed);
+        if (!legacyText && normalized !== trimmed) legacyText = ZhuanHuan_Grok_Wei_Cursor(normalized);
+        if (legacyText) {
+            var legacyTr = FanYi_CiDian.has(legacyText) ? FanYi_CiDian.get(legacyText) : null;
+            if (!legacyTr) {
+                var legacyNorm = GuiYiHua_WenBen(legacyText);
+                if (FanYi_CiDian.has(legacyNorm)) legacyTr = FanYi_CiDian.get(legacyNorm);
+            }
+            if (!legacyTr) {
+                var legacyQuote = GuiYiHua_YinHao(legacyText);
+                if (FanYi_CiDian.has(legacyQuote)) legacyTr = FanYi_CiDian.get(legacyQuote);
+            }
+            var grokTr = ZhuanHuan_Grok_FanYi(legacyText, legacyTr);
+            if (grokTr) return grokTr;
+        }
+
         for (var i = 0; i < MoShi_FanYi.length; i++) {
             var pair = MoShi_FanYi[i];
             if (pair[0].test(trimmed)) return trimmed.replace(pair[0], pair[1]);
@@ -66,6 +83,19 @@
         }
 
         return null;
+    }
+
+    // Grok Build 更名兜底：新界面里的 "Grok Build" 若命中旧的 "Cursor" 词典，
+    // 自动复用旧译文并把译文中的品牌名替换为 "Grok Build"。
+    function ZhuanHuan_Grok_Wei_Cursor(text) {
+        if (!text || text.indexOf('Grok Build') < 0) return null;
+        var legacy = text.replace(/Grok Build/g, 'Cursor');
+        return legacy !== text ? legacy : null;
+    }
+
+    function ZhuanHuan_Grok_FanYi(legacyText, legacyTr) {
+        if (!legacyTr || legacyTr === legacyText) return null;
+        return legacyTr.replace(/Cursor/g, 'Grok Build');
     }
 
     function TiHuan_BuFen_WenBen(text) {
@@ -98,8 +128,26 @@
                 changed = true;
             }
         }
+        if (changed) return result;
 
-        return changed ? result : null;
+        // Grok Build 更名兜底：片段词典/正则也尝试用旧 Cursor 文案匹配
+        var legacy = ZhuanHuan_Grok_Wei_Cursor(text);
+        if (legacy) {
+            var legacyFrag = TiHuan_SuiPian_LieBiao(legacy, DingXiang_SuiPian);
+            if (legacyFrag) return legacyFrag.replace(/Cursor/g, 'Grok Build');
+            var legacyResult = GuiYiHua_YinHao(GuiYiHua_WenBen(legacy));
+            var legacyChanged = false;
+            for (var j = 0; j < MoShi_FanYi.length; j++) {
+                var legacyPair = MoShi_FanYi[j];
+                if (legacyPair[0].test(legacyResult)) {
+                    legacyResult = legacyResult.replace(legacyPair[0], legacyPair[1]);
+                    legacyChanged = true;
+                }
+            }
+            if (legacyChanged) return legacyResult.replace(/Cursor/g, 'Grok Build');
+        }
+
+        return null;
     }
 
     function Shi_CaiDan_QuYu(el) {
@@ -866,6 +914,18 @@
         try {
             if (node.parentElement && Shi_CaiDan_QuYu(node.parentElement) && !Shi_CaiDan_WenBen_JieDian(node)) return;
         } catch (e) {}
+        // "No " 单独节点（带尾随空格）不要翻成“否”，保留给父容器整句匹配
+        // （如 No Grok Build-managed worktrees on this machine.）
+        if (trimmed === 'No') {
+            if (text !== trimmed) return;
+            try {
+                var zuHeDian = node.parentElement;
+                for (var zuHeCeng = 0; zuHeDian && zuHeCeng < 3; zuHeCeng++, zuHeDian = zuHeDian.parentElement) {
+                    var zuHeWen = zuHeDian.textContent || '';
+                    if (/managed worktrees/i.test(zuHeWen)) return;
+                }
+            } catch (e) {}
+        }
         if (trimmed === 'Stop') {
             try {
                 var comboStop = node.parentElement && node.parentElement.closest(
@@ -3982,7 +4042,9 @@
         '固定 to workspace': '固定到工作区',
         '取消固定 from workspace': '从工作区取消固定',
         '视图 License': '查看许可证',
-        '缩放 In': '放大'
+        '缩放 In': '放大',
+        '否 Grok Build-managed worktrees on this machine.': '这台机器上没有由 Grok Build 管理的工作树。',
+        '否 Cursor-managed worktrees on this machine.': '这台机器上没有由 Cursor 管理的工作树。'
     };
     var HunHe_Yi_GouJian = false;
     var HunHe_GouJian_Pai = null;
@@ -4266,3 +4328,24 @@
         setTimeout(pao, 900);
     }
 
+
+    // 翻译窗口标题（document.title 不在 body 内，需单独处理）
+    /* CURSOR_ZH_TITLE_TRANSLATION */
+    (function () {
+        if (window.__cursorZhTitleTranslationInstalled) return;
+        window.__cursorZhTitleTranslationInstalled = true;
+        function shuXinBiaoTi() {
+            try {
+                var raw = document.title;
+                if (!raw) return;
+                var tr = FanYi_FuZhu_WenBen_Zhi(raw);
+                if (tr && tr !== raw) document.title = tr;
+            } catch (e) {}
+        }
+        shuXinBiaoTi();
+        try {
+            var obs = new MutationObserver(function () { shuXinBiaoTi(); });
+            obs.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+        } catch (e) {}
+        setInterval(shuXinBiaoTi, 500);
+    })();

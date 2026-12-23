@@ -1,0 +1,172 @@
+{
+  "description": "Agent（molten 渲染层）未被官方简体中文语言包覆盖的界面文案补充，由独立 DOM 监视脚本翻译",
+  "updatedAt": "2026-12-23",
+  "entries": [
+    [
+      "Third-Party Model Credits",
+      "第三方模型额度"
+    ],
+    [
+      "Additional usage credits",
+      "额外用量额度"
+    ],
+    [
+      "Extra usage credits",
+      "额外用量额度"
+    ],
+    [
+      "Buy credits",
+      "购买额度"
+    ],
+    [
+      "Buy Credits",
+      "购买额度"
+    ],
+    [
+      "Set auto top-up",
+      "设置自动充值"
+    ],
+    [
+      "Set Auto Top-Up",
+      "设置自动充值"
+    ],
+    [
+      "Setup auto top-up",
+      "设置自动充值"
+    ],
+    [
+      "Monthly additional usage",
+      "每月额外用量"
+    ],
+    [
+      "Monthly additional usage limit",
+      "每月额外用量上限"
+    ],
+    [
+      "Monthly spend limit",
+      "每月用量上限"
+    ],
+    [
+      "Not set",
+      "未设置"
+    ],
+    [
+      "Edit",
+      "编辑"
+    ],
+    [
+      "Edit monthly additional usage limit",
+      "编辑每月额外用量上限"
+    ],
+    [
+      "Credits expire after two years",
+      "额度将在两年后过期"
+    ],
+    [
+      "Monthly spend limit reached. Increase your limit to continue working.",
+      "已达到每月额度上限。提高上限以继续使用。"
+    ],
+    [
+      "Monthly additional usage limit reached. Increase your limit to continue working.",
+      "已达到每月额外用量上限。提高上限以继续使用。"
+    ],
+    [
+      "Top up your balance to avoid interruptions.",
+      "充值余额以避免中断。"
+    ],
+    [
+      "Auto-top-up when balance is low",
+      "余额不足时自动充值"
+    ],
+    [
+      "Automatic top-ups",
+      "自动充值"
+    ],
+    [
+      "Top up amount",
+      "充值金额"
+    ],
+    [
+      "Top up when balance is below",
+      "余额低于此金额时充值"
+    ],
+    [
+      "Turn Off",
+      "关闭"
+    ],
+    [
+      "remaining",
+      "剩余"
+    ],
+    [
+      "Grok Build Settings",
+      "Grok Build 设置"
+    ],
+    [
+      "Grok Build Settings - Grok Build",
+      "Grok Build 设置 - Grok Build"
+    ],
+    [
+      "SSH TARGETS",
+      "SSH 目标"
+    ],
+    [
+      "SSH Targets",
+      "SSH 目标"
+    ],
+    [
+      "Open SSH Configuration File...",
+      "打开 SSH 配置文件..."
+    ],
+    [
+      "Open SSH Config",
+      "打开 SSH 配置"
+    ],
+    [
+      "Add New",
+      "新增"
+    ],
+    [
+      "Connect to Host...",
+      "连接到主机..."
+    ],
+    [
+      "Connect Current Window to Host...",
+      "将当前窗口连接到主机..."
+    ],
+    [
+      "Add New SSH Host...",
+      "添加新的 SSH 主机..."
+    ],
+    [
+      "Configure SSH Hosts...",
+      "配置 SSH 主机..."
+    ],
+    [
+      "Show Log",
+      "显示日志"
+    ]
+  ],
+  "patterns": [
+    {
+      "regex": "^Not set\\s*[·•]\\s*Edit$",
+      "flags": "",
+      "replace": "未设置 · 编辑"
+    },
+    {
+      "regex": "^([$￥¥€£]?[\\d,.]+)\\s+remaining$",
+      "flags": "i",
+      "replace": "$1 剩余"
+    },
+    {
+      "regex": "^(.+?)\\s+remaining$",
+      "flags": "i",
+      "replace": "$1 剩余"
+    },
+    {
+      "regex": "^(\\d+)\\s+reacted$",
+      "flags": "i",
+      "replace": "$1 个回应"
+    }
+  ]
+}

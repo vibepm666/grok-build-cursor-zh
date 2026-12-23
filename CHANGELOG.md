@@ -6,6 +6,41 @@
 
 > **维护规则**：一周内的更新合并为同一条记录（同一周内按模块累加，不逐次拆分提交）；跨周后按日期单独成条；跨多日合并的条目只标注结束日期；新增日志时遵守现有格式。
 
+## 2026-12-23
+
+本次累计：核心词典去重后 2807 条（41 个分区），正则 273 条，Agent 补充词典 36 条 + 正则 4 条，语言包 NLS 索引覆盖 1488 条。
+
+### 深度汉化补充
+
+| 模块 | 覆盖范围 |
+|------|----------|
+| Grok Build 更名适配 | 设置页、自动批准模式、技能同步、语音对话、PR 链接与署名、工作树清理、插件、浏览器、网络诊断、`.cursorignore`、远程控制、托盘菜单等 |
+| Agent 模式补充 | 套餐与用量、额外用量积分、自动充值、余额剩余、窗口标题、消息反应数量、SSH 目标页与 Remote-SSH 命令等 |
+| 启动与调试界面 | 空工作区提示、运行和调试 `launch.json` 引导、导入本地扩展链接、扩展悬停提示等 |
+| 原生菜单与托盘 | 托盘 `New Chat` / `Open Grok Build` / `Quit`、原生菜单标签及菜单诊断 |
+| 窗口标题与状态文案 | 补充 `Grok Build Settings - Grok Build` 等 `document.title` 翻译，处理 `No ` 半汉化与混合中英文纠正 |
+| 语言包桥接 | 自动补齐语言包 `main.i18n.json` 中 47 个 `electron-sandbox` 模块键，覆盖 VS Code 原生翻译链路 |
+
+### 引擎调整
+
+- 新增独立 Agent（molten）补充汉化机制：`Molten_Dictionary.json` + `molten_runtime.js`，通过 HTML 注入在 Agent 渲染层按文本节点、属性和标题补充翻译
+- 清理旧 Agent/molten bundle 字面量替换与注入，修复 `YingYong_Bundle_TiHuan` 还原顺序，解决编辑器启动卡死
+- 新增 Grok Build → Cursor 词典回退与品牌转换，复用旧 Cursor 词条并保留 Grok Build 品牌名
+- 新增 `No ` 尾随空格保护，避免以 `No` 开头的状态文案被误译为「否」
+- 修复 NLS 索引：支持 `{}` 占位符、最长 300 字符模板、空白归一化及带 `\n` 的原文，NLS 覆盖 1475 → 1488 条
+- workbench 与 Agent 渲染层新增 `document.title` 监听，支持动态窗口标题翻译
+- 工作台新增 `reacted` / `You and N others` 动态正则；Agent 运行时新增 `reacted` 与 CSS/标题兜底扫描
+
+### 词典整理
+
+- 移除 Agent 专属且官方已覆盖的条目（`Save`、`Cancel`、`Done`）及旧 Agent 设置项 39 条，保留 6 条 workbench 共用项
+- `Partial_Fragments.json` 增至 241 条，`Dropdown_Fragments.json` 增至 379 条
+
+### 文档更新
+
+- `README.md`、`使用说明.md` 同步多用户目录、自动更新禁用与 Agent 补充汉化说明
+- 更新语言包 `VSCode-language-pack-zh-hans.vsix` 至 `1.148.2026121910`
+
 ## 2026-11-26
 
 本周累计：bundle 字面量替换 +42 条（workbench 114 条、目录级 molten 59 条），正则 +4 条（累计 270 条）。

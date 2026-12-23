@@ -1,6 +1,6 @@
 {
   "description": "Cursor 通用界面主词典。修改后重新运行 Cursor_Localization_Tool.py 注入生效。",
-  "updatedAt": "2026-07-15",
+  "updatedAt": "2026-12-23",
   "sections": [
     {
       "id": "左侧导航栏",
@@ -11747,6 +11747,184 @@
         [
           "Retry",
           "重试"
+        ]
+      ]
+    },
+    {
+      "id": "Grok Build 更名补充",
+      "title": "Grok Build 更名补充",
+      "entries": [
+        [
+          "Allow agent to switch to modes without asking. When off, skips if unanswered within 15 seconds.",
+          "允许智能体在不询问的情况下切换模式。关闭时，若 15 秒内未回应则跳过。"
+        ],
+        [
+          "Hierarchical .cursorignore",
+          "分层 .cursorignore"
+        ],
+        [
+          "Apply .cursorignore files to subdirectories",
+          "将 .cursorignore 文件应用到子目录"
+        ],
+        [
+          "Ignore Symlinks in .cursorignore Search",
+          "忽略 .cursorignore 搜索中的符号链接"
+        ],
+        [
+          "Skip symlinks during discovery",
+          "发现文件时跳过符号链接"
+        ],
+        [
+          "Steer from your phone",
+          "从手机端插话"
+        ],
+        [
+          "Grok Build Settings",
+          "Grok Build 设置"
+        ],
+        [
+          "Grok Build Settings - Grok Build",
+          "Grok Build 设置 - Grok Build"
+        ]
+      ]
+    },
+    {
+      "id": "Grok Build 更名补充 2",
+      "title": "Grok Build 更名补充 2",
+      "entries": [
+        [
+          "To customize Run and Debug, [open a folder](command:{0}) and create a launch.json file.",
+          "要自定义运行和调试，请[打开文件夹](command:{0})并创建 launch.json 文件。"
+        ],
+        [
+          "To customize Run and Debug [create a launch.json file](command:{0}).",
+          "要自定义运行和调试，请[创建 launch.json 文件](command:{0})。"
+        ],
+        [
+          "To customize Run and Debug,",
+          "要自定义运行和调试，"
+        ],
+        [
+          " and create a launch.json file.",
+          "并创建 launch.json 文件。"
+        ],
+        [
+          "open a folder",
+          "打开文件夹"
+        ],
+        [
+          "create a launch.json file",
+          "创建 launch.json 文件"
+        ],
+        [
+          "You have not yet opened a folder.\n{0}\nOpening a folder will close all currently open editors. To keep them open, {1} instead.",
+          "尚未打开任何文件夹。\n{0}\n打开文件夹将关闭所有当前打开的编辑器。若要保留它们，请改为{1}。"
+        ],
+        [
+          "You have not yet opened a folder.\n{0}\n{1}",
+          "尚未打开任何文件夹。\n{0}\n{1}"
+        ],
+        [
+          "You have not yet opened a folder.",
+          "尚未打开任何文件夹。"
+        ],
+        [
+          "Opening a folder will close all currently open editors.",
+          "打开文件夹将关闭所有当前打开的编辑器。"
+        ],
+        [
+          "To keep them open, add a folder instead.",
+          "若要保留它们，请改为添加文件夹。"
+        ],
+        [
+          "add a folder",
+          "添加文件夹"
+        ],
+        [
+          "Click to import all local {0} extensions",
+          "点击以导入所有本地 {0} 扩展"
+        ],
+        [
+          "Click to import all local {0} extensions.",
+          "点击以导入所有本地 {0} 扩展。"
+        ],
+        [
+          "Project Settings",
+          "项目设置"
+        ],
+        [
+          "Configure Projects",
+          "配置项目"
+        ],
+        [
+          "Refresh Projects",
+          "刷新项目"
+        ],
+        [
+          "Views and More Actions...",
+          "视图和更多操作..."
+        ],
+        [
+          "Views and More Actions",
+          "视图和更多操作"
+        ],
+        [
+          "Refresh Explorer",
+          "刷新资源管理器"
+        ],
+        [
+          "Collapse Folders in Explorer",
+          "在资源管理器中折叠文件夹"
+        ],
+        [
+          "Add New SSH Host...",
+          "添加新的 SSH 主机..."
+        ],
+        [
+          "Configure SSH Hosts...",
+          "配置 SSH 主机..."
+        ],
+        [
+          "Worktree...",
+          "工作树..."
+        ]
+      ]
+    },
+    {
+      "id": "SSH 远程目标",
+      "title": "Remote-SSH 面板与命令标题",
+      "entries": [
+        [
+          "SSH TARGETS",
+          "SSH 目标"
+        ],
+        [
+          "SSH Targets",
+          "SSH 目标"
+        ],
+        [
+          "Open SSH Configuration File...",
+          "打开 SSH 配置文件..."
+        ],
+        [
+          "Open SSH Config",
+          "打开 SSH 配置"
+        ],
+        [
+          "Add New",
+          "新增"
+        ],
+        [
+          "Connect to Host...",
+          "连接到主机..."
+        ],
+        [
+          "Connect Current Window to Host...",
+          "将当前窗口连接到主机..."
+        ],
+        [
+          "Show Log",
+          "显示日志"
         ]
       ]
     }

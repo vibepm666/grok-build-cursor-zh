@@ -1,6 +1,6 @@
 {
   "description": "下拉框/快速选择/悬停等文本节点片段替换（FanYi_XiaLa_WenBen、TiHuan_WenBenJieDian_SuiPian）。修改后重新运行 Cursor_Localization_Tool.py 注入生效。",
-  "updatedAt": "2026-06-06",
+  "updatedAt": "2026-12-23",
   "entries": [
     [
       "Reset to default",
@@ -1493,6 +1493,30 @@
     [
       "Don't allow",
       "不允许"
+    ],
+    [
+      "Extend Grok Build with Plugins",
+      "通过插件扩展 Grok Build"
+    ],
+    [
+      "Open Local Links in Grok Build Browser",
+      "在 Grok Build 浏览器中打开本地链接"
+    ],
+    [
+      "Open Web Links in Grok Build Browser",
+      "在 Grok Build 浏览器中打开网页链接"
+    ],
+    [
+      "Grok Build-Managed Worktrees",
+      "Grok Build 管理的工作树"
+    ],
+    [
+      "Search Grok Build settings...",
+      "搜索 Grok Build 设置..."
+    ],
+    [
+      "Grok Build Settings",
+      "Grok Build 设置"
     ]
   ]
 }
