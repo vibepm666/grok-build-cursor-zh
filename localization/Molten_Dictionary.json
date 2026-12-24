@@ -1,6 +1,6 @@
 {
   "description": "Agent（molten 渲染层）未被官方简体中文语言包覆盖的界面文案补充，由独立 DOM 监视脚本翻译",
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2026-12-24",
   "entries": [
     [
       "Third-Party Model Credits",
@@ -145,6 +145,42 @@
     [
       "Show Log",
       "显示日志"
+    ],
+    [
+      "Updates unavailable",
+      "更新不可用"
+    ],
+    [
+      "Show Selection History",
+      "显示选择历史"
+    ],
+    [
+      "Mark Agent commits as co-authored by Grok Build",
+      "将 Agent 提交标记为由 Grok Build 共同创作"
+    ],
+    [
+      "Choose Origin (cursor.com/origin), GitHub, or Graphite for pull request links on web and desktop",
+      "选择 Origin (cursor.com/origin)、GitHub 或 Graphite 作为网页和桌面端的拉取请求链接"
+    ],
+    [
+      "Choose Origin (cursor.com/origin) or GitHub for GitHub pull request links on web and desktop",
+      "选择 Origin (cursor.com/origin) 或 GitHub 作为网页和桌面端的 GitHub 拉取请求链接"
+    ],
+    [
+      "Zen Mode",
+      "Zen 模式"
+    ],
+    [
+      "Render Whitespace",
+      "渲染空白字符"
+    ],
+    [
+      "Toggle Zen Mode",
+      "切换 Zen 模式"
+    ],
+    [
+      "Toggle Render Whitespace",
+      "切换渲染空白字符"
     ]
   ],
   "patterns": [

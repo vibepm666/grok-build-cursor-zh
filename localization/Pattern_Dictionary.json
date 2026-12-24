@@ -1,6 +1,6 @@
 {
   "description": "动态文本正则替换（MoShi_FanYi）。",
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2026-12-24",
   "patterns": [
     {
       "regex": "^(\\d+) requests? remaining$",
@@ -1366,6 +1366,26 @@
       "regex": "^You and (\\d+) others$",
       "flags": "i",
       "replacement": "你和其他 $1 人"
+    },
+    {
+      "regex": "^Mark Agent commits as co-authored by (.+)$",
+      "flags": "i",
+      "replacement": "将 Agent 提交标记为由 $1 共同创作"
+    },
+    {
+      "regex": "^Mark pull requests as made with (.+)$",
+      "flags": "i",
+      "replacement": "将拉取请求标记为使用 $1 制作"
+    },
+    {
+      "regex": "^Choose Origin \\(([^)]+)\\), GitHub, or Graphite for pull request links on web and desktop$",
+      "flags": "i",
+      "replacement": "选择 Origin ($1)、GitHub 或 Graphite 作为网页和桌面端的拉取请求链接"
+    },
+    {
+      "regex": "^Choose Origin \\(([^)]+)\\) or GitHub for GitHub pull request links on web and desktop$",
+      "flags": "i",
+      "replacement": "选择 Origin ($1) 或 GitHub 作为网页和桌面端的 GitHub 拉取请求链接"
     }
   ]
 }

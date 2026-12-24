@@ -19,6 +19,7 @@
 | 启动与调试界面 | 空工作区提示、运行和调试 `launch.json` 引导、导入本地扩展链接、扩展悬停提示等 |
 | 原生菜单与托盘 | 托盘 `New Chat` / `Open Grok Build` / `Quit`、原生菜单标签及菜单诊断 |
 | 窗口标题与状态文案 | 补充 `Grok Build Settings - Grok Build` 等 `document.title` 翻译，处理 `No ` 半汉化与混合中英文纠正 |
+| 界面细节补充 | `Updates unavailable`、`Show Selection History`、`Zen Mode`、`Render Whitespace`、PR 来源说明与 Agent 提交共同作者署名等 |
 | 语言包桥接 | 自动补齐语言包 `main.i18n.json` 中 47 个 `electron-sandbox` 模块键，覆盖 VS Code 原生翻译链路 |
 
 ### 引擎调整
