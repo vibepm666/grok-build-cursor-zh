@@ -1441,7 +1441,10 @@
         };
         run(QX_SUO_YIN, XiuZheng_SuoYin_ShuoMing);
         run(QX_DAI_MA_KU, XiuZheng_DaiMaKu_ShuoMing);
-        run(QX_MO_XING_YE, XiuZheng_MoXing_Ye);
+        run(QX_MO_XING_YE, function() {
+            XiuZheng_MoXing_Ye();
+            XiuZheng_ZhuTi_XuanZe();
+        });
         run(QX_SHE_ZHI, function() {
             XiuZheng_Cursor_SheZhi();
             XiuZheng_SheZhi_SuiPian();
@@ -2685,6 +2688,7 @@
     function XiuZheng_ZhuTi_XuanZe() {
         var widget = document.querySelector('.quick-input-widget, .monaco-quick-input');
         if (!widget) return;
+        try { GengXin_Placeholder_ShuXing(widget); } catch (e) {}
         var titleEl = widget.querySelector('.quick-input-title');
         if (titleEl) {
             var titleText = GuiYiHua_WenBen(titleEl.textContent || '');

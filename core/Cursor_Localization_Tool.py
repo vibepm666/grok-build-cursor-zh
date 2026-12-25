@@ -1,19 +1,19 @@
 # -*- coding: utf-8 -*-
 """
-Cursor 汉化工具
-功能：将翻译脚本注入 Cursor 的 workbench.html，实现设置页面及常见界面中文化。
+Grok Build 汉化工具
+功能：将翻译脚本注入 Grok Build 的 workbench.html，实现设置页面及常见界面中文化。
 
-用法：
-  python Cursor_Localization_Tool.py           安装语言包 + 注入/更新汉化
-  python Cursor_Localization_Tool.py --restore  恢复原始文件
-  python Cursor_Localization_Tool.py --fix-checksum  仅修复 product.json 校验（解决「安装已损坏」提示）
-  python Cursor_Localization_Tool.py --check-python  检查 Python 环境（排查 Windows Store 占位程序）
+用法（在项目根目录执行）：
+  python core/Cursor_Localization_Tool.py           安装语言包 + 注入/更新汉化
+  python core/Cursor_Localization_Tool.py --restore  恢复原始文件
+  python core/Cursor_Localization_Tool.py --fix-checksum  仅修复 product.json 校验（解决「安装已损坏」提示）
+  python core/Cursor_Localization_Tool.py --check-python  检查 Python 环境（排查 Windows Store 占位程序）
 
-  Windows：启动汉化_Win.bat / 取消汉化_Win.bat
-  macOS/Linux：./启动汉化_Mac.sh / ./取消汉化_Mac.sh
+  Windows：启动工具.cmd 菜单，或 scripts/localize-win.bat / scripts/restore-win.bat / scripts/repair-win.bat
+  macOS/Linux：启动工具.command 菜单，或 scripts/localize-mac.sh / scripts/restore-mac.sh / scripts/repair-mac.sh
 
-官方简体中文语言包位于项目根目录 VSCode-language-pack-zh-hans.vsix；
-若与当前 Cursor 内置 VS Code 版本不匹配，会自动从市场下载对应版本并覆盖。
+官方简体中文语言包位于本工具目录 core/VSCode-language-pack-zh-hans.vsix；
+若与当前 Grok Build 内置 VS Code 版本不匹配，会自动从市场下载对应版本并覆盖。
 广告弹窗翻译单独维护于 localization/Ad_Popup_Dictionary.json，注入时自动合并进词典。
 插件市场翻译单独维护于 localization/Plugin_Marketplace_Dictionary.json，注入时自动生成市场页 JS 词典。
 通用界面主词典与正则规则位于 localization/Core_Dictionary.json、localization/Pattern_Dictionary.json。
@@ -29,12 +29,40 @@ import hashlib  # 哈希计算
 import base64  # Base64 编码（校验哈希）
 import json  # JSON 读写
 import re  # 正则校验
-import subprocess  # 调用 Cursor CLI 安装扩展
+import subprocess  # 调用 Grok Build CLI 安装扩展
 import gzip  # 市场 VSIX 下载解压
 import io  # 内存字节流
 import zipfile  # 读取/校验 VSIX
 import urllib.request  # 从 VS Code 市场下载语言包
 import urllib.error  # 网络错误处理
+
+# 统一标准输出/错误为 UTF-8，避免被 Windows 启动脚本捕获时按本地代码页解码出现乱码
+try:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True, write_through=True)
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace", line_buffering=True, write_through=True)
+except Exception:
+    pass
+
+
+def _PrintLn(*args, **kwargs):
+    """统一控制台输出：每行缩进两个空格并立即刷新，保证执行过程实时可见。"""
+    sep = kwargs.pop("sep", " ")
+    end = kwargs.pop("end", "\n")
+    file = kwargs.pop("file", None) or sys.stdout
+    text = sep.join(str(a) for a in args)
+    parts = []
+    for idx, line in enumerate(text.split("\n")):
+        if idx > 0:
+            parts.append("\n")
+        if line:
+            parts.append("  " + line)
+    file.write("".join(parts) + end)
+    try:
+        file.flush()
+    except Exception:
+        pass
 
 
 def Shi_MacOS():
@@ -61,21 +89,21 @@ def _Shi_Windows_Store_Python_ZhanWei(KeZhiXing_LuJing):
 
 def DaYin_Python_AnZhuang_TiShi():
     """输出 Python 未正确安装时的排查与安装说明。"""
-    print("\n[错误] 未检测到可用的 Python 3 环境。")
+    _PrintLn("\n[错误] 未检测到可用的 Python 3 环境。")
     if Shi_Windows():
-        print("[原因] 系统可能只有 Microsoft Store 的 Python 占位程序（应用执行别名），")
-        print("       无法实际运行汉化脚本；执行 python 时可能弹出应用商店或无输出。")
-        print("[排查] 在 PowerShell 或 CMD 中运行: where python")
-        print("       若路径包含 Microsoft\\WindowsApps，即表示尚未安装真正的 Python。")
-        print("[安装] 任选其一：")
-        print("       1. 官网: https://www.python.org/downloads/ （安装时勾选 Add python.exe to PATH）")
-        print("       2. 命令: winget install Python.Python.3.12")
-        print("[可选] 设置 → 应用 → 高级应用设置 → 应用执行别名，")
-        print("       关闭 python.exe / python3.exe 的商店快捷方式，避免与真实安装冲突。")
+        _PrintLn("[原因] 系统可能只有 Microsoft Store 的 Python 占位程序（应用执行别名），")
+        _PrintLn("       无法实际运行汉化脚本；执行 python 时可能弹出应用商店或无输出。")
+        _PrintLn("[排查] 在 PowerShell 或 CMD 中运行: where python")
+        _PrintLn("       若路径包含 Microsoft\\WindowsApps，即表示尚未安装真正的 Python。")
+        _PrintLn("[安装] 任选其一：")
+        _PrintLn("       1. 官网: https://www.python.org/downloads/ （安装时勾选 Add python.exe to PATH）")
+        _PrintLn("       2. 命令: winget install Python.Python.3.12")
+        _PrintLn("[可选] 设置 → 应用 → 高级应用设置 → 应用执行别名，")
+        _PrintLn("       关闭 python.exe / python3.exe 的商店快捷方式，避免与真实安装冲突。")
     else:
-        print("[安装] 请先安装 Python 3，例如: brew install python3")
-    print("[验证] 安装后重新打开终端，运行: python --version")
-    print("       应显示 Python 3.x，且 where python / which python 不应指向 WindowsApps。")
+        _PrintLn("[安装] 请先安装 Python 3，例如: brew install python3")
+    _PrintLn("[验证] 安装后重新打开终端，运行: python --version")
+    _PrintLn("       应显示 Python 3.x，且 where python / which python 不应指向 WindowsApps。")
 
 
 def JianCha_Python_HuanJing(TuiChu=True):
@@ -91,7 +119,7 @@ def JianCha_Python_HuanJing(TuiChu=True):
         return False
 
     if sys.version_info < (3, 8):
-        print(f"\n[错误] 需要 Python 3.8 或更高版本，当前: {sys.version.split()[0]}")
+        _PrintLn(f"\n[错误] 需要 Python 3.8 或更高版本，当前: {sys.version.split()[0]}")
         DaYin_Python_AnZhuang_TiShi()
         if TuiChu:
             sys.exit(1)
@@ -114,14 +142,14 @@ def HuoQu_Workbench_MuLu_LuJing(GenMuLu):
 
 
 def HuoQu_App_GenMuLu_LuJing(GenMuLu):
-    """返回 Cursor app 资源根目录（其下含 product.json、out/）。"""
+    """返回 Grok Build app 资源根目录（其下含 product.json、out/）。"""
     if Shi_MacOS():
         return os.path.join(GenMuLu, "Contents", "Resources", "app")
     return os.path.join(GenMuLu, "resources", "app")
 
 
 def AnZhuang_MuLu_YouXiao(GenMuLu):
-    """判断目录是否为可用的 Cursor 安装根（Windows 文件夹或 macOS .app）。"""
+    """判断目录是否为可用的 Grok Build 安装根（Windows 文件夹或 macOS .app）。"""
     if not GenMuLu:
         return False
     Workbench_Html = os.path.join(HuoQu_Workbench_MuLu_LuJing(GenMuLu), "workbench.html")
@@ -137,7 +165,7 @@ def AnZhuang_MuLu_YouXiao(GenMuLu):
 
 
 def CaiCe_Cursor_AnZhuang_LuJing():
-    """优先使用环境变量，否则从脚本位置和常见安装目录推断 Cursor 根目录。"""
+    """优先使用环境变量，否则从脚本位置和常见安装目录推断 Grok Build 根目录。"""
     HuanJing = os.environ.get("CURSOR_INSTALL_DIR") or os.environ.get("CURSOR_ROOT")
     HouXuan = []
     if HuanJing:
@@ -168,7 +196,7 @@ def CaiCe_Cursor_AnZhuang_LuJing():
 
 
 def CaiCe_Cursor_ShuJu_LuJing():
-    """优先使用环境变量，否则使用当前用户默认 Cursor 数据目录。"""
+    """优先使用环境变量，否则使用当前用户默认 Grok Build 数据目录。"""
     HuanJing = os.environ.get("CURSOR_USER_DATA_DIR")
     if HuanJing:
         return os.path.abspath(HuanJing)
@@ -184,7 +212,7 @@ def CaiCe_Cursor_ShuJu_LuJing():
 
 
 def HuoQu_Cursor_KeZhiXing_LuJing(GenMuLu=None):
-    """返回用于启动 Cursor 的可执行文件路径。"""
+    """返回用于启动 Grok Build 的可执行文件路径。"""
     GenMuLu = GenMuLu or CURSOR_AN_ZHUANG_LU_JING
     if Shi_MacOS():
         KeZhiXing = os.path.join(GenMuLu, "Contents", "MacOS", "Cursor")
@@ -195,7 +223,7 @@ def HuoQu_Cursor_KeZhiXing_LuJing(GenMuLu=None):
 
 
 def HuoQu_Cursor_CLI_LuJing(GenMuLu=None):
-    """返回 Cursor CLI（cursor / cursor.cmd），用于扩展管理。"""
+    """返回 Grok Build CLI（cursor / cursor.cmd），用于扩展管理。"""
     GenMuLu = GenMuLu or CURSOR_AN_ZHUANG_LU_JING
     if Shi_MacOS():
         LuJing = os.path.join(GenMuLu, "Contents", "Resources", "app", "bin", "cursor")
@@ -210,12 +238,12 @@ def HuoQu_Cursor_CLI_LuJing(GenMuLu=None):
 # ★★★ 用户配置区域 ★★★
 # ============================================================
 
-# Cursor 安装根目录。
+# Grok Build 安装根目录。
 # 可通过环境变量 CURSOR_INSTALL_DIR 覆盖，例如：
 #   set CURSOR_INSTALL_DIR=D:\Tools\cursor
 CURSOR_AN_ZHUANG_LU_JING = CaiCe_Cursor_AnZhuang_LuJing()
 
-# Cursor 用户数据目录（languagepacks.json、locale.json 等）
+# Grok Build 用户数据目录（languagepacks.json、locale.json 等）
 # 如果使用 --user-data-dir 自定义了目录，可通过 CURSOR_USER_DATA_DIR 覆盖。
 CURSOR_SHU_JU_LU_JING = CaiCe_Cursor_ShuJu_LuJing()
 
@@ -229,7 +257,7 @@ INJECTION_MARKER_HTML = "<!-- CURSOR_LOCALIZATION_INJECTION -->"  # HTML 注入�
 LEGACY_INJECTION_MARKER_HTML = "<!-- CURSOR_HANHUA_INJECTION -->"  # 旧版注入标记
 BEI_FEN_HOU_ZHUI = ".bak"  # 备份文件后缀
 
-# product.json 中 workbench.html 可能的 checksum 键（不同 Cursor/VS Code 版本路径略有差异）
+# product.json 中 workbench.html 可能的 checksum 键（不同 Grok Build/VS Code 版本路径略有差异）
 WORKBENCH_CHECKSUM_KEY_HINTS = (
     "vs/code/electron-sandbox/workbench/workbench.html",
     "vs/code/electron-browser/workbench/workbench.html",
@@ -237,31 +265,31 @@ WORKBENCH_CHECKSUM_KEY_HINTS = (
     "out/vs/code/electron-browser/workbench/workbench.html",
 )
 
-# Cursor 内置扩展的简中桥接翻译。
+# Grok Build 内置扩展的简中桥接翻译。
 # VS Code 官方语言包不会覆盖 anysphere.*，这里补上最常见的私有扩展元信息。
 KUO_ZHAN_FAN_YI_QIAO_JIE = {
     "anysphere.cursor-always-local": {
         "package": {
-            "displayName": "Cursor 始终本地",
-            "description": "为 Cursor 提供实验性本地功能。"
+            "displayName": "Grok Build 始终本地",
+            "description": "为 Grok Build 提供实验性本地功能。"
         }
     },
     "anysphere.cursor-retrieval": {
         "package": {
-            "displayName": "Cursor 检索",
-            "description": "处理 Cursor 的索引与检索能力。"
+            "displayName": "Grok Build 检索",
+            "description": "处理 Grok Build 的索引与检索能力。"
         }
     },
     "anysphere.cursor-shadow-workspace": {
         "package": {
-            "displayName": "Cursor 影子工作区",
+            "displayName": "Grok Build 影子工作区",
             "description": "管理一个供 AI 智能体在展示前整理代码的隐藏本地窗口。"
         }
     },
     "inspecta.inspecta-ide-integration": {
         "package": {
             "displayName": "Inspecta IDE 集成",
-            "description": "将 Inspecta CSS 更改与 Cursor IDE 和 VS Code AI 智能体集成。"
+            "description": "将 Inspecta CSS 更改与 Grok Build IDE 和 VS Code AI 智能体集成。"
         }
     }
 }
@@ -320,14 +348,14 @@ def DuQu_GuangGao_TanChuang_CiDian():
     """读取左下角广告/通知弹窗专用词典。"""
     LuJing = HuoQu_CiDian_WenJian_LuJing(AD_POPUP_DICTIONARY_FILE)
     if not os.path.exists(LuJing):
-        print(f"[广告弹窗] 未找到 {HuoQu_CiDian_XianDui_LuJing(LuJing)}，跳过合并")
+        _PrintLn(f"[广告弹窗] 未找到 {HuoQu_CiDian_XianDui_LuJing(LuJing)}，跳过合并")
         return {}
 
     try:
         with open(LuJing, 'r', encoding='utf-8') as WenJian:
             ShuJu = json.load(WenJian)
     except Exception as CuoWu:
-        print(f"[广告弹窗] 读取 {LuJing} 失败: {CuoWu}")
+        _PrintLn(f"[广告弹窗] 读取 {LuJing} 失败: {CuoWu}")
         return {}
 
     Entries = ShuJu.get("entries", [])
@@ -369,14 +397,14 @@ def DuQu_Hints_CiDian():
     """读取 composer 引导/命令提示横条专用词典。"""
     LuJing = HuoQu_CiDian_WenJian_LuJing(HINTS_DICTIONARY_FILE)
     if not os.path.exists(LuJing):
-        print(f"[引导提示] 未找到 {HuoQu_CiDian_XianDui_LuJing(LuJing)}，跳过合并")
+        _PrintLn(f"[引导提示] 未找到 {HuoQu_CiDian_XianDui_LuJing(LuJing)}，跳过合并")
         return {}
 
     try:
         with open(LuJing, 'r', encoding='utf-8') as WenJian:
             ShuJu = json.load(WenJian)
     except Exception as CuoWu:
-        print(f"[引导提示] 读取 {LuJing} 失败: {CuoWu}")
+        _PrintLn(f"[引导提示] 读取 {LuJing} 失败: {CuoWu}")
         return {}
 
     Entries = ShuJu.get("entries", [])
@@ -418,14 +446,14 @@ def DuQu_Chajian_ShiChang_CiDian():
     """读取插件市场专用词典 JSON。"""
     LuJing = HuoQu_CiDian_WenJian_LuJing(PLUGIN_MARKETPLACE_DICTIONARY_FILE)
     if not os.path.exists(LuJing):
-        print(f"[插件市场] 未找到 {HuoQu_CiDian_XianDui_LuJing(LuJing)}，使用内置默认")
+        _PrintLn(f"[插件市场] 未找到 {HuoQu_CiDian_XianDui_LuJing(LuJing)}，使用内置默认")
         return None
 
     try:
         with open(LuJing, "r", encoding="utf-8") as WenJian:
             return json.load(WenJian)
     except Exception as CuoWu:
-        print(f"[插件市场] 读取 {LuJing} 失败: {CuoWu}")
+        _PrintLn(f"[插件市场] 读取 {LuJing} 失败: {CuoWu}")
         return None
 
 
@@ -634,7 +662,7 @@ def DuQu_Fragment_Entries(WenJianMing, entriesKey="entries"):
 
 
 def DuQu_Cursor_SheZhi_Fragments():
-    """读取 Cursor 设置页 MCP/域名片段 JSON。"""
+    """读取 Grok Build 设置页 MCP/域名片段 JSON。"""
     LuJing = HuoQu_CiDian_WenJian_LuJing("Cursor_Settings_Fragments.json")
     if not os.path.isfile(LuJing):
         return {}
@@ -656,7 +684,7 @@ def ShengCheng_Fragment_Array_JS_From_List(BianLiangMing, TiaoMu):
 
 
 def ShengCheng_Cursor_SheZhi_Fragments_JS():
-    """生成 Cursor 设置页 MCP/域名片段变量块。"""
+    """生成 Grok Build 设置页 MCP/域名片段变量块。"""
     ShuJu = DuQu_Cursor_SheZhi_Fragments()
     Symlink = ShuJu.get("symlink") or {}
     BuFen = [
@@ -814,7 +842,7 @@ def HuoQu_BeiFen_LuJing():
 
 
 def HuoQu_Main_JS_LuJing():
-    """获取 Cursor 主进程 out/main.js（系统托盘菜单所在文件）。"""
+    """获取 Grok Build 主进程 out/main.js（系统托盘菜单所在文件）。"""
     return os.path.join(HuoQu_App_GenMuLu_LuJing(CURSOR_AN_ZHUANG_LU_JING), "out", "main.js")
 
 
@@ -851,30 +879,30 @@ def ZhuRu_TuoPan_HanHua():
     """替换主进程托盘右键菜单中的固定英文标签。"""
     LuJing = HuoQu_Main_JS_LuJing()
     if not os.path.isfile(LuJing):
-        print(f"[托盘] 未找到 main.js，跳过: {LuJing}")
+        _PrintLn(f"[托盘] 未找到 main.js，跳过: {LuJing}")
         return False
     try:
         NeiRong, HuanHang = DuQu_WenBen_BaoLiu_HuanHang(LuJing)
     except OSError as CuoWu:
-        print(f"[托盘] 无法读取 main.js: {CuoWu}")
+        _PrintLn(f"[托盘] 无法读取 main.js: {CuoWu}")
         return False
     XinWenBen, CiShu = YingYong_TuoPan_TiHuan(NeiRong, FanXiang=False)
     if CiShu == 0:
         if "最近智能体" in NeiRong or "清除所有通知" in NeiRong:
-            print("[托盘] 菜单文案已是中文，跳过")
+            _PrintLn("[托盘] 菜单文案已是中文，跳过")
             return True
-        print("[托盘] 未匹配到托盘菜单英文标签（Cursor 版本可能已改结构），跳过")
+        _PrintLn("[托盘] 未匹配到托盘菜单英文标签（Grok Build 版本可能已改结构），跳过")
         return False
     try:
         XieRu_WenBen_BaoLiu_HuanHang(LuJing, XinWenBen, HuanHang)
     except PermissionError:
-        print("[错误] 无法写入 main.js：权限不足（托盘菜单汉化需要写主进程文件）")
+        _PrintLn("[错误] 无法写入 main.js：权限不足（托盘菜单汉化需要写主进程文件）")
         TiShi_JiaoYan_QuanXian_BuZu(LuJing)
         return False
     except OSError as CuoWu:
-        print(f"[错误] 无法写入 main.js: {CuoWu}")
+        _PrintLn(f"[错误] 无法写入 main.js: {CuoWu}")
         return False
-    print(f"[托盘] 已替换 {CiShu} 处系统托盘菜单文案")
+    _PrintLn(f"[托盘] 已替换 {CiShu} 处系统托盘菜单文案")
     return True
 
 
@@ -886,7 +914,7 @@ def HuiFu_TuoPan_HanHua():
     try:
         NeiRong, HuanHang = DuQu_WenBen_BaoLiu_HuanHang(LuJing)
     except OSError as CuoWu:
-        print(f"[托盘] 无法读取 main.js: {CuoWu}")
+        _PrintLn(f"[托盘] 无法读取 main.js: {CuoWu}")
         return False
     XinWenBen, CiShu = YingYong_TuoPan_TiHuan(NeiRong, FanXiang=True)
     if CiShu == 0:
@@ -894,9 +922,9 @@ def HuiFu_TuoPan_HanHua():
     try:
         XieRu_WenBen_BaoLiu_HuanHang(LuJing, XinWenBen, HuanHang)
     except OSError as CuoWu:
-        print(f"[托盘] 无法还原 main.js: {CuoWu}")
+        _PrintLn(f"[托盘] 无法还原 main.js: {CuoWu}")
         return False
-    print(f"[托盘] 已还原 {CiShu} 处系统托盘菜单文案")
+    _PrintLn(f"[托盘] 已还原 {CiShu} 处系统托盘菜单文案")
     return True
 
 
@@ -920,9 +948,9 @@ def ZhuRu_ZhenDuan_TongDao():
     try:
         XieRu_WenBen_BaoLiu_HuanHang(LuJing, NeiRong + DaiMa, HuanHang)
     except OSError as CuoWu:
-        print(f"[诊断] 无法写入 main.js: {CuoWu}")
+        _PrintLn(f"[诊断] 无法写入 main.js: {CuoWu}")
         return False
-    print("[诊断] 已在 main.js 注册 l10n 诊断通道")
+    _PrintLn("[诊断] 已在 main.js 注册 l10n 诊断通道")
     return True
 
 
@@ -942,7 +970,7 @@ def YiChu_ZhenDuan_TongDao():
         XieRu_WenBen_BaoLiu_HuanHang(LuJing, NeiRong, HuanHang)
     except OSError:
         return False
-    print("[诊断] 已移除 main.js 诊断通道")
+    _PrintLn("[诊断] 已移除 main.js 诊断通道")
     return True
 
 
@@ -1028,19 +1056,19 @@ def ZhuRu_CaiDan_BiaoQian_HanHua():
     """在 main.js 里给原生菜单标签接上词典翻译。"""
     LuJing = HuoQu_Main_JS_LuJing()
     if not os.path.isfile(LuJing):
-        print(f"[菜单] 未找到 main.js，跳过: {LuJing}")
+        _PrintLn(f"[菜单] 未找到 main.js，跳过: {LuJing}")
         return False
     try:
         NeiRong, HuanHang = DuQu_WenBen_BaoLiu_HuanHang(LuJing)
     except OSError as CuoWu:
-        print(f"[菜单] 无法读取 main.js: {CuoWu}")
+        _PrintLn(f"[菜单] 无法读取 main.js: {CuoWu}")
         return False
 
     GaiDong = False
     if MENU_PATCH_MARKER not in NeiRong:
         PiPei = MENU_LABEL_ANCHOR_RE.search(NeiRong)
         if not PiPei:
-            print("[菜单] 未匹配到 mnemonicLabel，跳过（Cursor 版本可能已改结构）")
+            _PrintLn("[菜单] 未匹配到 mnemonicLabel，跳过（Grok Build 版本可能已改结构）")
             return False
         HanShuMing = PiPei.group(1)
         Xin_Anchor = (
@@ -1049,7 +1077,7 @@ def ZhuRu_CaiDan_BiaoQian_HanHua():
             f"return {HanShuMing}(e,!this.currentEnableMenuBarMnemonics)}}"
         )
         NeiRong = NeiRong[:PiPei.start()] + Xin_Anchor + NeiRong[PiPei.end():]
-        print(f"[菜单] 已匹配 mnemonicLabel 锚点（{HanShuMing}）")
+        _PrintLn(f"[菜单] 已匹配 mnemonicLabel 锚点（{HanShuMing}）")
         GaiDong = True
 
     if MENU_HOOK_MARKER not in NeiRong:
@@ -1057,18 +1085,18 @@ def ZhuRu_CaiDan_BiaoQian_HanHua():
         GaiDong = True
 
     if not GaiDong:
-        print("[菜单] 原生菜单标签钩子已存在，跳过")
+        _PrintLn("[菜单] 原生菜单标签钩子已存在，跳过")
         return True
 
     try:
         XieRu_WenBen_BaoLiu_HuanHang(LuJing, NeiRong, HuanHang)
     except PermissionError:
-        print("[错误] 无法写入 main.js：权限不足")
+        _PrintLn("[错误] 无法写入 main.js：权限不足")
         return False
     except OSError as CuoWu:
-        print(f"[错误] 无法写入 main.js: {CuoWu}")
+        _PrintLn(f"[错误] 无法写入 main.js: {CuoWu}")
         return False
-    print("[菜单] 已接入主进程原生菜单标签翻译")
+    _PrintLn("[菜单] 已接入主进程原生菜单标签翻译")
     return True
 
 
@@ -1110,9 +1138,9 @@ def ZhuRu_Menu_ZhenDuan_Hook():
     try:
         XieRu_WenBen_BaoLiu_HuanHang(LuJing, NeiRong + DaiMa, HuanHang)
     except OSError as CuoWu:
-        print(f"[菜单] 无法写入 main.js: {CuoWu}")
+        _PrintLn(f"[菜单] 无法写入 main.js: {CuoWu}")
         return False
-    print("[菜单] 已加装菜单标签日志/大小写兜底")
+    _PrintLn("[菜单] 已加装菜单标签日志/大小写兜底")
     return True
 
 
@@ -1174,7 +1202,7 @@ def ZhuRu_Bundle_HanHua():
         try:
             NeiRong, HuanHang = DuQu_WenBen_BaoLiu_HuanHang(LuJing)
         except OSError as CuoWu:
-            print(f"[bundle] 无法读取 {os.path.basename(LuJing)}: {CuoWu}")
+            _PrintLn(f"[bundle] 无法读取 {os.path.basename(LuJing)}: {CuoWu}")
             continue
         XinWenBen, CiShu = YingYong_Bundle_TiHuan(NeiRong, TiHuan, FanXiang=False)
         if CiShu == 0:
@@ -1182,18 +1210,18 @@ def ZhuRu_Bundle_HanHua():
         try:
             XieRu_WenBen_BaoLiu_HuanHang(LuJing, XinWenBen, HuanHang)
         except PermissionError:
-            print(f"[错误] 无法写入 {os.path.basename(LuJing)}：权限不足（bundle 汉化需要写安装目录）")
+            _PrintLn(f"[错误] 无法写入 {os.path.basename(LuJing)}：权限不足（bundle 汉化需要写安装目录）")
             TiShi_JiaoYan_QuanXian_BuZu(LuJing)
             return False
         except OSError as CuoWu:
-            print(f"[错误] 无法写入 {os.path.basename(LuJing)}: {CuoWu}")
+            _PrintLn(f"[错误] 无法写入 {os.path.basename(LuJing)}: {CuoWu}")
             continue
         ZongCiShu += CiShu
-        print(f"[bundle] {os.path.basename(LuJing)} 已替换 {CiShu} 处字面量")
+        _PrintLn(f"[bundle] {os.path.basename(LuJing)} 已替换 {CiShu} 处字面量")
     if ZongCiShu:
-        print(f"[bundle] 共替换 {ZongCiShu} 处 bundle 文案")
+        _PrintLn(f"[bundle] 共替换 {ZongCiShu} 处 bundle 文案")
     else:
-        print("[bundle] 未匹配到 bundle 英文文案（Cursor 版本可能已改结构），跳过")
+        _PrintLn("[bundle] 未匹配到 bundle 英文文案（Grok Build 版本可能已改结构），跳过")
     return True
 
 
@@ -1220,7 +1248,7 @@ def HuiFu_Bundle_HanHua():
             continue
         ZongCiShu += CiShu
     if ZongCiShu:
-        print(f"[bundle] 已还原 {ZongCiShu} 处 bundle 文案")
+        _PrintLn(f"[bundle] 已还原 {ZongCiShu} 处 bundle 文案")
     return True
 
 
@@ -1273,17 +1301,17 @@ def XieRu_Molten_Zh_JS():
     """写入 Agent（molten）渲染层补充汉化脚本。"""
     MuLu = HuoQu_Molten_Renderer_LuJing()
     if not os.path.isdir(MuLu):
-        print("[Agent] 未找到 molten 渲染层目录，跳过")
+        _PrintLn("[Agent] 未找到 molten 渲染层目录，跳过")
         return False
     DaiMa = ShengCheng_Molten_JS_DaiMa()
     if not DaiMa:
-        print("[Agent] 补充词典为空，跳过")
+        _PrintLn("[Agent] 补充词典为空，跳过")
         return False
     LuJing = os.path.join(MuLu, MOLTEN_ZH_JS_FILE)
     with open(LuJing, "w", encoding="utf-8", newline="\n") as WenJian:
         WenJian.write(DaiMa)
     ZiDian, _ = DuQu_Molten_CiDian()
-    print(f"[Agent] 已写入 {len(ZiDian)} 条补充译文: {LuJing}")
+    _PrintLn(f"[Agent] 已写入 {len(ZiDian)} 条补充译文: {LuJing}")
     JiaoYan_JS_YuFa(LuJing)
     return True
 
@@ -1311,7 +1339,7 @@ def ZhuRu_Molten_HTML():
         XieRu_WenBen_BaoLiu_HuanHang(LuJing, NeiRong, HuanHang)
         HuoQu += 1
     if HuoQu:
-        print(f"[Agent] 已在 {HuoQu} 个 molten 页面注入补充汉化脚本引用")
+        _PrintLn(f"[Agent] 已在 {HuoQu} 个 molten 页面注入补充汉化脚本引用")
     return HuoQu > 0
 
 
@@ -1337,9 +1365,9 @@ def ShanChu_Molten_ZhuRu():
     LuJing_Js = os.path.join(MuLu, MOLTEN_ZH_JS_FILE)
     if os.path.isfile(LuJing_Js):
         os.remove(LuJing_Js)
-        print(f"[清理] 已删除脚本: {LuJing_Js}")
+        _PrintLn(f"[清理] 已删除脚本: {LuJing_Js}")
     if QingLi:
-        print(f"[恢复] 已清理 {QingLi} 个 molten 页面注入引用")
+        _PrintLn(f"[恢复] 已清理 {QingLi} 个 molten 页面注入引用")
     return QingLi > 0
 
 
@@ -1381,7 +1409,7 @@ def XieRu_WenBen_BaoLiu_HuanHang(LuJing, NeiRong, HuanHang=None):
 
 
 def JiSuan_WenJian_JiaoYan_HaXi(LuJing):
-    """计算与 VS Code/Cursor 一致的 SHA256+Base64 校验值（去掉末尾 =）。"""
+    """计算与 VS Code/Grok Build 一致的 SHA256+Base64 校验值（去掉末尾 =）。"""
     with open(LuJing, 'rb') as WenJian:
         ShuJu = WenJian.read()
     return base64.b64encode(hashlib.sha256(ShuJu).digest()).decode('utf-8').rstrip('=')
@@ -1491,9 +1519,9 @@ def TiShi_JiaoYan_QuanXian_BuZu(LuJing_Product):
             os.environ.get('PROGRAMFILES(X86)', '').lower(),
         ]
         if any(MuLu and DiZhi.startswith(MuLu) for MuLu in BaoHu_MuLu):
-            print("[提示] Cursor 安装在 Program Files 下时，请右键「以管理员身份运行」启动/修复脚本")
+            _PrintLn("[提示] Grok Build 安装在 Program Files 下时，请右键「以管理员身份运行」启动/修复脚本")
             return
-    print("[提示] 请确认当前用户对 Cursor 安装目录具有写入权限")
+    _PrintLn("[提示] 请确认当前用户对 Grok Build 安装目录具有写入权限")
 
 
 def ShengJi_HTML_ZhuRu_If_Needed():
@@ -1509,7 +1537,7 @@ def ShengJi_HTML_ZhuRu_If_Needed():
     if NeiRong == YuanShi:
         return
     XieRu_WenBen_BaoLiu_HuanHang(LuJing_Html, NeiRong, HuanHang)
-    print("[升级] 已更新 workbench.html 中的注入引用为新命名")
+    _PrintLn("[升级] 已更新 workbench.html 中的注入引用为新命名")
     GengXin_JiaoYan_Zhi()
 
 
@@ -1518,7 +1546,7 @@ def ShanChu_JiuBan_JS():
     LuJing = HuoQu_Legacy_JS_LuJing()
     if os.path.exists(LuJing):
         os.remove(LuJing)
-        print(f"[清理] 已删除旧版脚本: {LuJing}")
+        _PrintLn(f"[清理] 已删除旧版脚本: {LuJing}")
 
 
 def ShanChu_SuoYou_ZhuRu_JS():
@@ -1527,7 +1555,7 @@ def ShanChu_SuoYou_ZhuRu_JS():
         LuJing = os.path.join(HuoQu_GongZuoTai_LuJing(), WenJianMing)
         if os.path.exists(LuJing):
             os.remove(LuJing)
-            print(f"[清理] 已删除脚本: {LuJing}")
+            _PrintLn(f"[清理] 已删除脚本: {LuJing}")
 
 
 def ChuangJian_BeiFen():
@@ -1536,9 +1564,9 @@ def ChuangJian_BeiFen():
     LuJing_BeiFen = HuoQu_BeiFen_LuJing()
     if not os.path.exists(LuJing_BeiFen):
         shutil.copy2(LuJing_Html, LuJing_BeiFen)
-        print(f"[备份] 已创建备份: {LuJing_BeiFen}")
+        _PrintLn(f"[备份] 已创建备份: {LuJing_BeiFen}")
     else:
-        print(f"[备份] 备份已存在: {LuJing_BeiFen}")
+        _PrintLn(f"[备份] 备份已存在: {LuJing_BeiFen}")
 
 
 def JiaoYan_JS_YuFa(LuJing_Js):
@@ -1553,38 +1581,38 @@ def JiaoYan_JS_YuFa(LuJing_Js):
             check=False,
         )
     except FileNotFoundError:
-        print("[警告] 未找到 node，跳过 JS 语法校验")
+        _PrintLn("[警告] 未找到 node，跳过 JS 语法校验")
         return
     if JieGuo.returncode != 0:
         CuoWu = (JieGuo.stderr or JieGuo.stdout or "未知语法错误").strip()
         raise RuntimeError(f"生成的 JS 语法无效: {CuoWu}")
-    print("[校验] JS 语法检查通过（node --check）")
+    _PrintLn("[校验] JS 语法检查通过（node --check）")
 
 
 def XieRu_FanYi_JS():
-    """将翻译 JavaScript 文件写入 Cursor 目录"""
+    """将翻译 JavaScript 文件写入 Grok Build 目录"""
     LuJing_Js = HuoQu_JS_LuJing()
     try:
         Zhu_TiaoMu = DuQu_Zhu_CiDian()
-        print(f"[主词典] 已加载 {len(Zhu_TiaoMu)} 条（localization/Core_Dictionary.json）")
+        _PrintLn(f"[主词典] 已加载 {len(Zhu_TiaoMu)} 条（localization/Core_Dictionary.json）")
     except FileNotFoundError as CuoWu:
-        print(f"[错误] {CuoWu}")
+        _PrintLn(f"[错误] {CuoWu}")
         raise
     try:
         MoShi_Shu = len(DuQu_MoShi_CiDian())
-        print(f"[正则] 已加载 {MoShi_Shu} 条（localization/Pattern_Dictionary.json）")
+        _PrintLn(f"[正则] 已加载 {MoShi_Shu} 条（localization/Pattern_Dictionary.json）")
     except FileNotFoundError as CuoWu:
-        print(f"[错误] {CuoWu}")
+        _PrintLn(f"[错误] {CuoWu}")
         raise
     GuangGao_TiaoMu = DuQu_GuangGao_TanChuang_CiDian()
     if GuangGao_TiaoMu:
-        print(
+        _PrintLn(
             f"[广告弹窗] 已合并 {len(GuangGao_TiaoMu)} 条"
             f"（{HuoQu_CiDian_XianDui_LuJing(HuoQu_CiDian_WenJian_LuJing(AD_POPUP_DICTIONARY_FILE))}）"
         )
     Hints_TiaoMu = DuQu_Hints_CiDian()
     if Hints_TiaoMu:
-        print(
+        _PrintLn(
             f"[引导提示] 已合并 {len(Hints_TiaoMu)} 条"
             f"（{HuoQu_CiDian_XianDui_LuJing(HuoQu_CiDian_WenJian_LuJing(HINTS_DICTIONARY_FILE))}）"
         )
@@ -1595,14 +1623,14 @@ def XieRu_FanYi_JS():
             + len(Chajian_ShuJu.get("descriptionFragments", []))
             + len(Chajian_ShuJu.get("uiLabels", {}))
         )
-        print(
+        _PrintLn(
             f"[插件市场] 已加载 {TiaoMu_Shu} 条"
             f"（{HuoQu_CiDian_XianDui_LuJing(HuoQu_CiDian_WenJian_LuJing(PLUGIN_MARKETPLACE_DICTIONARY_FILE))}）"
         )
     JS_NeiRong = ShengCheng_JS_DaiMa()
     with open(LuJing_Js, 'w', encoding='utf-8') as WenJian:
         WenJian.write(JS_NeiRong)
-    print(f"[写入] 脚本已写入: {LuJing_Js}")
+    _PrintLn(f"[写入] 脚本已写入: {LuJing_Js}")
     JiaoYan_JS_YuFa(LuJing_Js)
 
 
@@ -1620,7 +1648,7 @@ def ZhuRu_HTML():
 
     XieRu_WenBen_BaoLiu_HuanHang(LuJing_Html, NeiRong, HuanHang)
 
-    print(f"[注入] 已在 workbench.html 中注入脚本引用")
+    _PrintLn(f"[注入] 已在 workbench.html 中注入脚本引用")
     GengXin_JiaoYan_Zhi()
 
 
@@ -1648,7 +1676,7 @@ def JiSuan_NLS_FanYi_SuoYin():
     """把 Core 词典按英文整句（含 {0} 占位符与 markdown 链接模板）映射到 nls.messages.json 的索引。"""
     LuJing = HuoQu_NLS_Messages_LuJing()
     if not os.path.isfile(LuJing):
-        print(f"[警告] 未找到 nls.messages.json: {LuJing}")
+        _PrintLn(f"[警告] 未找到 nls.messages.json: {LuJing}")
         return []
     with open(LuJing, "r", encoding="utf-8") as WenJian:
         NLS = json.load(WenJian)
@@ -1739,12 +1767,12 @@ def XieRu_NLS_Zh_JS():
     LuJing_Js = os.path.join(HuoQu_GongZuoTai_LuJing(), NLS_ZH_JS_FILE)
     SuoYin_Biao = JiSuan_NLS_FanYi_SuoYin()
     if not SuoYin_Biao:
-        print("[NLS] 未匹配到可覆盖的索引，跳过")
+        _PrintLn("[NLS] 未匹配到可覆盖的索引，跳过")
         return False
     NeiRong = ShengCheng_NLS_Zh_JS_DaiMa()
     with open(LuJing_Js, "w", encoding="utf-8", newline="\n") as WenJian:
         WenJian.write(NeiRong)
-    print(f"[NLS] 已写入 {len(SuoYin_Biao)} 条索引覆盖: {LuJing_Js}")
+    _PrintLn(f"[NLS] 已写入 {len(SuoYin_Biao)} 条索引覆盖: {LuJing_Js}")
     JiaoYan_JS_YuFa(LuJing_Js)
     return True
 
@@ -1768,7 +1796,7 @@ def QueBao_NLS_HTML_ZhuRu():
     else:
         NeiRong = NeiRong.replace('</html>', f'{XinJu}\n</html>')
     XieRu_WenBen_BaoLiu_HuanHang(LuJing_Html, NeiRong, HuanHang)
-    print(f"[NLS] 已在 workbench.html 中引用 {NLS_ZH_JS_FILE}")
+    _PrintLn(f"[NLS] 已在 workbench.html 中引用 {NLS_ZH_JS_FILE}")
     return True
 
 
@@ -1779,11 +1807,11 @@ def GengXin_JiaoYan_Zhi():
     LuJing_Html = HuoQu_HTML_LuJing()
 
     if not os.path.isfile(LuJing_Product):
-        print(f"[警告] 未找到 product.json: {LuJing_Product}")
+        _PrintLn(f"[警告] 未找到 product.json: {LuJing_Product}")
         return False
 
     if not os.path.isfile(LuJing_Html):
-        print(f"[警告] 未找到 workbench.html: {LuJing_Html}")
+        _PrintLn(f"[警告] 未找到 workbench.html: {LuJing_Html}")
         return False
 
     LuJing_Product_BeiFen = LuJing_Product + BEI_FEN_HOU_ZHUI
@@ -1791,57 +1819,57 @@ def GengXin_JiaoYan_Zhi():
         try:
             shutil.copy2(LuJing_Product, LuJing_Product_BeiFen)
         except OSError as CuoWu:
-            print(f"[警告] 无法备份 product.json: {CuoWu}")
+            _PrintLn(f"[警告] 无法备份 product.json: {CuoWu}")
 
     try:
         with open(LuJing_Product, 'r', encoding='utf-8') as WenJian:
             YuanShi_WenBen = WenJian.read()
         Product = json.loads(YuanShi_WenBen)
     except (OSError, json.JSONDecodeError) as CuoWu:
-        print(f"[警告] 无法读取/解析 product.json: {CuoWu}")
+        _PrintLn(f"[警告] 无法读取/解析 product.json: {CuoWu}")
         return False
 
     GengXin_Dict, BuPiPei_LieBiao, QueShao_LieBiao = JiSuan_SuoYou_JiaoYan_Zhi(AppGenMuLu, Product)
     if not GengXin_Dict:
         Checksums = Product.get('checksums') if isinstance(Product.get('checksums'), dict) else {}
         ShiLi = list(Checksums.keys())[:8]
-        print("[警告] product.json 中未找到可更新的 checksum 条目")
+        _PrintLn("[警告] product.json 中未找到可更新的 checksum 条目")
         if ShiLi:
-            print(f"[提示] checksums 示例键: {', '.join(ShiLi)}")
+            _PrintLn(f"[提示] checksums 示例键: {', '.join(ShiLi)}")
         return False
 
     if QueShao_LieBiao:
-        print(f"[警告] 有 {len(QueShao_LieBiao)} 个 checksum 文件未找到，已跳过")
+        _PrintLn(f"[警告] 有 {len(QueShao_LieBiao)} 个 checksum 文件未找到，已跳过")
 
     if BuPiPei_LieBiao:
-        print(f"[校验] 检测到 {len(BuPiPei_LieBiao)} 项 checksum 不一致，正在同步...")
+        _PrintLn(f"[校验] 检测到 {len(BuPiPei_LieBiao)} 项 checksum 不一致，正在同步...")
         for Key in BuPiPei_LieBiao:
             BiaoJi = "workbench.html" if Key.endswith("workbench.html") else os.path.basename(Key.replace('\\', '/'))
-            print(f"  - {BiaoJi}")
+            _PrintLn(f"  - {BiaoJi}")
     else:
-        print("[校验] 所有 checksum 已与当前文件一致，仍执行写入确认")
+        _PrintLn("[校验] 所有 checksum 已与当前文件一致，仍执行写入确认")
 
     XinWenBen, YiGengXin = TiHuan_Product_JiaoYan_Zhi(YuanShi_WenBen, Product, GengXin_Dict, None)
     if not YiGengXin:
-        print("[警告] 未能写入 product.json 校验值")
+        _PrintLn("[警告] 未能写入 product.json 校验值")
         return False
 
     try:
         with open(LuJing_Product, 'w', encoding='utf-8') as WenJian:
             WenJian.write(XinWenBen)
     except PermissionError:
-        print("[错误] 无法写入 product.json：权限不足")
+        _PrintLn("[错误] 无法写入 product.json：权限不足")
         TiShi_JiaoYan_QuanXian_BuZu(LuJing_Product)
         return False
     except OSError as CuoWu:
-        print(f"[错误] 无法写入 product.json: {CuoWu}")
+        _PrintLn(f"[错误] 无法写入 product.json: {CuoWu}")
         return False
 
     if YanZheng_JiaoYan_Zhi(LuJing_Product, LuJing_Html, GengXin_Dict):
-        print(f"[校验] 已更新 product.json 中 {len(GengXin_Dict)} 项 checksum")
+        _PrintLn(f"[校验] 已更新 product.json 中 {len(GengXin_Dict)} 项 checksum")
         return True
 
-    print("[警告] 校验值已写入但验证未通过；若启动仍提示损坏，请重新运行本脚本或 --fix-checksum")
+    _PrintLn("[警告] 校验值已写入但验证未通过；若启动仍提示损坏，请重新运行本脚本或 --fix-checksum")
     return False
 
 
@@ -1865,13 +1893,13 @@ def HuoQu_Bundled_VSIX_LuJing():
 
 
 def HuoQu_Cursor_VSCode_BanBen(GenMuLu=None):
-    """读取 Cursor product.json 中的 vscodeVersion。"""
+    """读取 Grok Build product.json 中的 vscodeVersion。"""
     LuJing = os.path.join(HuoQu_App_GenMuLu_LuJing(GenMuLu or CURSOR_AN_ZHUANG_LU_JING), "product.json")
     try:
         with open(LuJing, "r", encoding="utf-8") as WenJian:
             return json.load(WenJian).get("vscodeVersion")
     except Exception as CuoWu:
-        print(f"[语言包] 读取 vscodeVersion 失败: {CuoWu}")
+        _PrintLn(f"[语言包] 读取 vscodeVersion 失败: {CuoWu}")
         return None
 
 
@@ -1891,7 +1919,7 @@ def JieXi_ZhuCiYao_BanBen(BanBen):
 
 
 def YuYan_Bao_BanBen_PiPei(YuYanBaoBanBen, CursorVSCodeBanBen):
-    """语言包版本是否与 Cursor 内置 VS Code 主版本匹配。"""
+    """语言包版本是否与 Grok Build 内置 VS Code 主版本匹配。"""
     QianZhui = JieXi_ZhuCiYao_BanBen(CursorVSCodeBanBen)
     if not QianZhui or not YuYanBaoBanBen:
         return False
@@ -1952,7 +1980,7 @@ def _BanBen_ZhuCiYao_YuanZu(BanBen):
 
 
 def XuanZe_PiPei_ShiChang_BanBen(CursorVSCodeBanBen, BanBenLieBiao):
-    """在市场版本列表中选取与 Cursor vscodeVersion 匹配的最新包。
+    """在市场版本列表中选取与 Grok Build vscodeVersion 匹配的最新包。
     优先精确匹配 major.minor；若无精确匹配，降级到最近的低版本（如 1.150 无包时用 1.148）。"""
     QianZhui = JieXi_ZhuCiYao_BanBen(CursorVSCodeBanBen)
     if not QianZhui:
@@ -2003,49 +2031,49 @@ def XiaZai_ShiChang_VSIX(BanBen, MuBiaoLuJing):
 
 
 def QueBao_PiPei_YuYan_Bao_VSIX():
-    """确保根目录 VSIX 与当前 Cursor 内置 VS Code 版本匹配，必要时自动下载。"""
+    """确保根目录 VSIX 与当前 Grok Build 内置 VS Code 版本匹配，必要时自动下载。"""
     MuBiaoLuJing = os.path.join(JIAO_BEN_MU_LU, LANGUAGE_PACK_VSIX_FILE)
     CursorBanBen = HuoQu_Cursor_VSCode_BanBen()
     BenDiLuJing = HuoQu_Bundled_VSIX_LuJing()
 
     if not CursorBanBen:
-        print("[语言包] 无法读取 Cursor 的 vscodeVersion，使用本地 VSIX（如有）")
+        _PrintLn("[语言包] 无法读取 Grok Build 的 vscodeVersion，使用本地 VSIX（如有）")
         return BenDiLuJing
 
-    print(f"[语言包] Cursor 内置 VS Code 版本: {CursorBanBen}")
+    _PrintLn(f"[语言包] Grok Build 内置 VS Code 版本: {CursorBanBen}")
     QianZhui = JieXi_ZhuCiYao_BanBen(CursorBanBen)
 
     if BenDiLuJing:
         BenDiBanBen = DuQu_VSIX_BanBen(BenDiLuJing)
         if BenDiBanBen and YuYan_Bao_BanBen_PiPei(BenDiBanBen, CursorBanBen):
-            print(f"[语言包] 本地 VSIX 版本匹配: {BenDiBanBen}")
+            _PrintLn(f"[语言包] 本地 VSIX 版本匹配: {BenDiBanBen}")
             return BenDiLuJing
         if BenDiBanBen:
-            print(f"[语言包] 本地 VSIX 版本不匹配: {BenDiBanBen}（需要 {QianZhui}.x）")
+            _PrintLn(f"[语言包] 本地 VSIX 版本不匹配: {BenDiBanBen}（需要 {QianZhui}.x）")
     else:
-        print("[语言包] 未找到本地 VSIX")
+        _PrintLn("[语言包] 未找到本地 VSIX")
 
-    print(f"[语言包] 正在从 VS Code 市场下载匹配版本 ({QianZhui}.x)...")
+    _PrintLn(f"[语言包] 正在从 VS Code 市场下载匹配版本 ({QianZhui}.x)...")
     try:
         ShiChangBanBenLieBiao = ChaXun_ShiChang_BanBenLieBiao()
         MuBiaoBanBen = XuanZe_PiPei_ShiChang_BanBen(CursorBanBen, ShiChangBanBenLieBiao)
         if not MuBiaoBanBen:
-            print(f"[语言包] 市场未找到与 {CursorBanBen} 匹配的语言包")
+            _PrintLn(f"[语言包] 市场未找到与 {CursorBanBen} 匹配的语言包")
             if BenDiLuJing:
-                print("[语言包] 将尝试使用不匹配的本地 VSIX")
+                _PrintLn("[语言包] 将尝试使用不匹配的本地 VSIX")
                 return BenDiLuJing
             return None
 
         XiaZai_ShiChang_VSIX(MuBiaoBanBen, MuBiaoLuJing)
-        print(f"[语言包] 已下载并保存: {MuBiaoLuJing} ({MuBiaoBanBen})")
+        _PrintLn(f"[语言包] 已下载并保存: {MuBiaoLuJing} ({MuBiaoBanBen})")
         return MuBiaoLuJing
     except urllib.error.URLError as CuoWu:
-        print(f"[语言包] 网络下载失败: {CuoWu}")
+        _PrintLn(f"[语言包] 网络下载失败: {CuoWu}")
     except Exception as CuoWu:
-        print(f"[语言包] 自动下载失败: {CuoWu}")
+        _PrintLn(f"[语言包] 自动下载失败: {CuoWu}")
 
     if BenDiLuJing:
-        print("[语言包] 将尝试使用本地 VSIX")
+        _PrintLn("[语言包] 将尝试使用本地 VSIX")
         return BenDiLuJing
     return None
 
@@ -2062,7 +2090,7 @@ def SheZhi_XianShi_YuYan():
             with open(LuJing, "r", encoding="utf-8") as WenJian:
                 DangQian = json.load(WenJian)
             if DangQian.get("locale") == XUAN_SHI_YU_YAN:
-                print(f"[语言包] 显示语言已是 {XUAN_SHI_YU_YAN}，跳过 locale.json")
+                _PrintLn(f"[语言包] 显示语言已是 {XUAN_SHI_YU_YAN}，跳过 locale.json")
                 return True
         except Exception:
             pass
@@ -2070,23 +2098,65 @@ def SheZhi_XianShi_YuYan():
     with open(LuJing, "w", encoding="utf-8") as WenJian:
         json.dump(MuBiao, WenJian, ensure_ascii=False, indent=2)
         WenJian.write("\n")
-    print(f"[语言包] 已设置显示语言: {LuJing} -> {XUAN_SHI_YU_YAN}")
+    _PrintLn(f"[语言包] 已设置显示语言: {LuJing} -> {XUAN_SHI_YU_YAN}")
     return True
+
+
+def FanYi_YuYan_Bao_CLI_ShuChu(ShuChu):
+    """清洗并翻译 VS Code CLI 的扩展安装输出，过滤 Node 弃用警告与 crashpad 噪声。"""
+    JieGuo = []
+    for YuanHang in (ShuChu or "").splitlines():
+        Hang = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", YuanHang).replace("\r", "").replace("\b", "").strip()
+        if not Hang:
+            continue
+        # 过滤 Node 弃用警告与 Electron crashpad 噪声日志
+        if re.match(r"^\(node:\d+\)", Hang):
+            continue
+        if "--trace-deprecation" in Hang and Hang.startswith("(Use"):
+            continue
+        if "crashpad" in Hang.lower() and ("ERROR:" in Hang or "TransactNamedPipe" in Hang):
+            continue
+        # 翻译扩展安装常见输出
+        if Hang in ("Installing extensions...", "Installing extensions"):
+            JieGuo.append("正在安装扩展...")
+            continue
+        m = re.match(r"^Installing extension ['\"](.+?)['\"]\.*$", Hang, re.I)
+        if m:
+            JieGuo.append(f"正在安装扩展「{m.group(1)}」...")
+            continue
+        m = re.match(r"^Extension ['\"](.+?)['\"] (?:was )?successfully installed\.?!?$", Hang, re.I)
+        if m:
+            JieGuo.append(f"扩展「{m.group(1)}」安装成功。")
+            continue
+        m = re.match(r"^Extension ['\"](.+?)['\"] is already installed\.?!?$", Hang, re.I)
+        if m:
+            JieGuo.append(f"扩展「{m.group(1)}」已安装。")
+            continue
+        m = re.match(r"^Extension ['\"](.+?)['\"] (?:was )?successfully updated\.?!?$", Hang, re.I)
+        if m:
+            JieGuo.append(f"扩展「{m.group(1)}」更新成功。")
+            continue
+        m = re.match(r"^Extension ['\"](.+?)['\"] (?:was )?successfully uninstalled\.?!?$", Hang, re.I)
+        if m:
+            JieGuo.append(f"扩展「{m.group(1)}」卸载成功。")
+            continue
+        JieGuo.append(Hang)
+    return JieGuo
 
 
 def AnZhuang_GuanFang_YuYan_Bao():
     """确保语言包版本匹配、安装 VSIX，并设置显示语言为 zh-cn。"""
     VsixLuJing = QueBao_PiPei_YuYan_Bao_VSIX()
     if not VsixLuJing:
-        print(f"[语言包] 未找到可用 VSIX（目标: {LANGUAGE_PACK_VSIX_FILE}）")
-        print("[语言包] 请检查网络连接，或手动将语言包放入脚本根目录")
-        print("[语言包] 跳过官方语言包安装，继续执行注入汉化...")
+        _PrintLn(f"[语言包] 未找到可用 VSIX（目标: {LANGUAGE_PACK_VSIX_FILE}）")
+        _PrintLn("[语言包] 请检查网络连接，或手动将语言包放入脚本根目录")
+        _PrintLn("[语言包] 跳过官方语言包安装，继续执行注入汉化...")
         return False
 
     CliLuJing = HuoQu_Cursor_CLI_LuJing()
     if not os.path.isfile(CliLuJing):
-        print(f"[语言包] 未找到 Cursor CLI: {CliLuJing}")
-        print("[语言包] 跳过官方语言包安装，继续执行注入汉化...")
+        _PrintLn(f"[语言包] 未找到 Grok Build CLI: {CliLuJing}")
+        _PrintLn("[语言包] 跳过官方语言包安装，继续执行注入汉化...")
         return False
 
     MingLing = [
@@ -2095,10 +2165,10 @@ def AnZhuang_GuanFang_YuYan_Bao():
         "--force",
         f"--user-data-dir={CURSOR_SHU_JU_LU_JING}",
     ]
-    print(f"[语言包] 正在安装: {os.path.basename(VsixLuJing)}")
+    _PrintLn(f"[语言包] 正在安装: {os.path.basename(VsixLuJing)}")
     BanBen = DuQu_VSIX_BanBen(VsixLuJing) or LANGUAGE_PACK_BUNDLED_VERSION
-    print(f"[语言包] 包内版本: {BanBen}")
-    print(f"[语言包] CLI: {CliLuJing}")
+    _PrintLn(f"[语言包] 包内版本: {BanBen}")
+    _PrintLn(f"[语言包] CLI: {CliLuJing}")
 
     try:
         JieGuo = subprocess.run(
@@ -2109,37 +2179,35 @@ def AnZhuang_GuanFang_YuYan_Bao():
             check=False,
         )
     except Exception as CuoWu:
-        print(f"[语言包] 安装失败: {CuoWu}")
-        print("[语言包] 可手动安装 VSIX，或关闭 Cursor 后重试")
+        _PrintLn(f"[语言包] 安装失败: {CuoWu}")
+        _PrintLn("[语言包] 可手动安装 VSIX，或关闭 Grok Build 后重试")
         return False
 
     ShuChu = ((JieGuo.stdout or "") + (JieGuo.stderr or "")).strip()
-    if ShuChu:
-        for Hang in ShuChu.splitlines():
-            if Hang.strip():
-                print(f"[语言包] {Hang.strip()}")
+    for Hang in FanYi_YuYan_Bao_CLI_ShuChu(ShuChu):
+        _PrintLn(f"[语言包] {Hang}")
 
     if JieGuo.returncode != 0:
-        print(f"[语言包] CLI 退出码 {JieGuo.returncode}，安装可能未成功")
-        print("[语言包] 可手动执行: Extensions: Install from VSIX...")
+        _PrintLn(f"[语言包] CLI 退出码 {JieGuo.returncode}，安装可能未成功")
+        _PrintLn("[语言包] 可在命令面板手动执行「Extensions: Install from VSIX...」安装")
         return False
 
     if "successfully installed" not in ShuChu.lower() and "already installed" not in ShuChu.lower():
         # 部分版本 CLI 成功时 stdout 较少，以退出码为准
         if JieGuo.returncode == 0:
-            print("[语言包] 扩展安装命令已执行")
+            _PrintLn("[语言包] 扩展安装命令已执行")
 
     SheZhi_XianShi_YuYan()
     return True
 
 
 def HuoQu_YuYan_Bao_PeiZhi_LuJing():
-    """获取 Cursor 用户数据目录中的 languagepacks.json 路径"""
+    """获取 Grok Build 用户数据目录中的 languagepacks.json 路径"""
     return os.path.join(CURSOR_SHU_JU_LU_JING, "languagepacks.json")
 
 
 def HuoQu_YuYan_Bao_KuoZhan_GenMuLu():
-    """Cursor/VS Code 语言包扩展安装根目录（~/.cursor/extensions）。"""
+    """Grok Build/VS Code 语言包扩展安装根目录（~/.cursor/extensions）。"""
     return os.path.join(os.path.expanduser("~"), ".cursor", "extensions")
 
 
@@ -2198,7 +2266,7 @@ def ShuaXin_YuYan_Bao_PeiZhi_LuJing():
     if os.path.normcase(os.path.abspath(JiuMuLu)) == os.path.normcase(os.path.abspath(os.path.join(XinMuLu, "translations"))):
         return False
     if not os.path.isfile(os.path.join(XinMuLu, "translations", "main.i18n.json")):
-        print(f"[语言包] 新语言包缺少 main.i18n.json，跳过切换: {XinMuLu}")
+        _PrintLn(f"[语言包] 新语言包缺少 main.i18n.json，跳过切换: {XinMuLu}")
         return False
 
     # 迁移私有扩展桥接文件
@@ -2230,7 +2298,7 @@ def ShuaXin_YuYan_Bao_PeiZhi_LuJing():
     try:
         XinXi2 = json.loads(WenBen)
     except json.JSONDecodeError:
-        print("[语言包] 切换 languagepacks.json 路径失败（JSON 解析错误）")
+        _PrintLn("[语言包] 切换 languagepacks.json 路径失败（JSON 解析错误）")
         return False
     Jian2, PeiZhi2 = HuoQu_JianTiZhongWen_PeiZhi(XinXi2)
     if PeiZhi2:
@@ -2250,7 +2318,7 @@ def ShuaXin_YuYan_Bao_PeiZhi_LuJing():
     with open(LuJing, "w", encoding="utf-8") as WenJian:
         json.dump(XinXi2, WenJian, ensure_ascii=False, indent=2)
         WenJian.write("\n")
-    print(f"[语言包] 已将 languagepacks.json 切换到 {XinBanBen}")
+    _PrintLn(f"[语言包] 已将 languagepacks.json 切换到 {XinBanBen}")
     return True
 
 
@@ -2258,14 +2326,14 @@ def DuQu_YuYan_Bao_PeiZhi():
     """读取 languagepacks.json"""
     LuJing = HuoQu_YuYan_Bao_PeiZhi_LuJing()
     if not os.path.exists(LuJing):
-        print(f"[语言包] 未找到 languagepacks.json: {LuJing}")
+        _PrintLn(f"[语言包] 未找到 languagepacks.json: {LuJing}")
         return None, LuJing
 
     try:
         with open(LuJing, 'r', encoding='utf-8') as WenJian:
             return json.load(WenJian), LuJing
     except Exception as CuoWu:
-        print(f"[语言包] 读取 languagepacks.json 失败: {CuoWu}")
+        _PrintLn(f"[语言包] 读取 languagepacks.json 失败: {CuoWu}")
         return None, LuJing
 
 
@@ -2278,7 +2346,7 @@ def HuoQu_JianTiZhongWen_PeiZhi(XinXi):
         if Jian in XinXi:
             return Jian, XinXi[Jian]
 
-    print("[语言包] 未找到 zh-cn 语言包配置，跳过 Cursor 私有扩展翻译桥接")
+    _PrintLn("[语言包] 未找到 zh-cn 语言包配置，跳过 Grok Build 私有扩展翻译桥接")
     return None, None
 
 
@@ -2298,7 +2366,7 @@ def BuQi_YinShe_YiJie_YuYan_Bao_FanYi():
         if not isinstance(NeiRong, dict):
             return 0
     except Exception as CuoWu:
-        print(f"[语言包] 读取主进程译文失败，跳过键名补齐: {CuoWu}")
+        _PrintLn(f"[语言包] 读取主进程译文失败，跳过键名补齐: {CuoWu}")
         return 0
 
     LuJing_Keys = os.path.join(HuoQu_App_GenMuLu_LuJing(CURSOR_AN_ZHUANG_LU_JING), "out", "nls.keys.json")
@@ -2326,12 +2394,12 @@ def BuQi_YinShe_YiJie_YuYan_Bao_FanYi():
         Bao["contents"] = NeiRong
         with open(ZhuFanYi, "w", encoding="utf-8") as WenJian:
             json.dump(Bao, WenJian, ensure_ascii=False, separators=(",", ":"))
-        print(f"[语言包] 已补齐 {BuQi} 个因模块路径更名失效的主进程译文键")
+        _PrintLn(f"[语言包] 已补齐 {BuQi} 个因模块路径更名失效的主进程译文键")
     return BuQi
 
 
 def XieRu_KuoZhan_FanYi_QiaoJie():
-    """把 Cursor 私有扩展翻译接到现有 zh-cn 语言包通道"""
+    """把 Grok Build 私有扩展翻译接到现有 zh-cn 语言包通道"""
     ShuaXin_YuYan_Bao_PeiZhi_LuJing()
     BuQi_YinShe_YiJie_YuYan_Bao_FanYi()
     XinXi, LuJing = DuQu_YuYan_Bao_PeiZhi()
@@ -2342,7 +2410,7 @@ def XieRu_KuoZhan_FanYi_QiaoJie():
     FanYiLieBiao = PeiZhi.setdefault("translations", {})
     ZhuFanYi = FanYiLieBiao.get("vscode")
     if not ZhuFanYi:
-        print("[语言包] zh-cn 配置缺少 vscode 主翻译路径，跳过私有扩展翻译桥接")
+        _PrintLn("[语言包] zh-cn 配置缺少 vscode 主翻译路径，跳过私有扩展翻译桥接")
         return
 
     KuoZhanMuLu = os.path.dirname(ZhuFanYi)
@@ -2354,7 +2422,7 @@ def XieRu_KuoZhan_FanYi_QiaoJie():
         WenJianLuJing = os.path.join(KuoZhanMuLu, WenJianMing)
         BiaoZhunNeiRong = {
             "": [
-                "Generated by Cursor_Localization_Tool.py for Cursor private extensions."
+                "Generated by Cursor_Localization_Tool.py for Grok Build private extensions."
             ],
             "version": "1.0.0",
             "contents": FanYiNeiRong
@@ -2372,7 +2440,7 @@ def XieRu_KuoZhan_FanYi_QiaoJie():
             with open(WenJianLuJing, 'w', encoding='utf-8') as WenJian:
                 json.dump(BiaoZhunNeiRong, WenJian, ensure_ascii=False, indent=2)
                 WenJian.write('\n')
-            print(f"[语言包] 已写入私有扩展翻译: {WenJianLuJing}")
+            _PrintLn(f"[语言包] 已写入私有扩展翻译: {WenJianLuJing}")
             ShiFouGengXin = True
 
         if FanYiLieBiao.get(KuoZhanId) != WenJianLuJing:
@@ -2383,13 +2451,13 @@ def XieRu_KuoZhan_FanYi_QiaoJie():
         with open(LuJing, 'w', encoding='utf-8') as WenJian:
             json.dump(XinXi, WenJian, ensure_ascii=False, indent=2)
             WenJian.write('\n')
-        print("[语言包] 已更新 languagepacks.json，重启 Cursor 后私有扩展简中生效")
+        _PrintLn("[语言包] 已更新 languagepacks.json，重启 Grok Build 后私有扩展简中生效")
     else:
-        print("[语言包] Cursor 私有扩展翻译桥接已是最新状态")
+        _PrintLn("[语言包] Grok Build 私有扩展翻译桥接已是最新状态")
 
 
 def YiChu_KuoZhan_FanYi_QiaoJie():
-    """移除脚本添加的 Cursor 私有扩展翻译桥接"""
+    """移除脚本添加的 Grok Build 私有扩展翻译桥接"""
     XinXi, LuJing = DuQu_YuYan_Bao_PeiZhi()
     Jian, PeiZhi = HuoQu_JianTiZhongWen_PeiZhi(XinXi)
     if not Jian or not PeiZhi:
@@ -2402,7 +2470,7 @@ def YiChu_KuoZhan_FanYi_QiaoJie():
         WenJianLuJing = FanYiLieBiao.get(KuoZhanId)
         if WenJianLuJing and os.path.exists(WenJianLuJing):
             os.remove(WenJianLuJing)
-            print(f"[语言包] 已删除私有扩展翻译: {WenJianLuJing}")
+            _PrintLn(f"[语言包] 已删除私有扩展翻译: {WenJianLuJing}")
         if KuoZhanId in FanYiLieBiao:
             del FanYiLieBiao[KuoZhanId]
             ShiFouGengXin = True
@@ -2411,7 +2479,7 @@ def YiChu_KuoZhan_FanYi_QiaoJie():
         with open(LuJing, 'w', encoding='utf-8') as WenJian:
             json.dump(XinXi, WenJian, ensure_ascii=False, indent=2)
             WenJian.write('\n')
-        print("[语言包] 已从 languagepacks.json 移除私有扩展翻译桥接")
+        _PrintLn("[语言包] 已从 languagepacks.json 移除私有扩展翻译桥接")
 
 
 def HuiFu_JiaoYan_Zhi():
@@ -2421,7 +2489,7 @@ def HuiFu_JiaoYan_Zhi():
     if os.path.exists(LuJing_Product_BeiFen):
         shutil.copy2(LuJing_Product_BeiFen, LuJing_Product)
         os.remove(LuJing_Product_BeiFen)
-        print(f"[校验] 已恢复 product.json 原始校验值")
+        _PrintLn(f"[校验] 已恢复 product.json 原始校验值")
 
 
 def HuiFu_YuanShi():
@@ -2432,9 +2500,9 @@ def HuiFu_YuanShi():
     if os.path.exists(LuJing_BeiFen):
         shutil.copy2(LuJing_BeiFen, LuJing_Html)
         os.remove(LuJing_BeiFen)
-        print(f"[恢复] 已从备份恢复: {LuJing_Html}")
+        _PrintLn(f"[恢复] 已从备份恢复: {LuJing_Html}")
     else:
-        print("[恢复] 未找到备份文件，尝试手动移除注入...")
+        _PrintLn("[恢复] 未找到备份文件，尝试手动移除注入...")
         NeiRong, HuanHang = DuQu_WenBen_BaoLiu_HuanHang(LuJing_Html)
         HangLieBiao = NeiRong.splitlines(keepends=True)
         XinHang = []
@@ -2452,7 +2520,7 @@ def HuiFu_YuanShi():
             if not TiaoGuo:
                 XinHang.append(Hang)
         XieRu_WenBen_BaoLiu_HuanHang(LuJing_Html, ''.join(XinHang), HuanHang)
-        print(f"[恢复] 已手动移除注入内容")
+        _PrintLn(f"[恢复] 已手动移除注入内容")
 
     HuiFu_TuoPan_HanHua()
 
@@ -2466,7 +2534,7 @@ def HuiFu_YuanShi():
 
     YiChu_KuoZhan_FanYi_QiaoJie()
 
-    print("[完成] 已恢复原始状态")
+    _PrintLn("[完成] 已恢复原始状态")
 
 
 # ============================================================
@@ -2476,47 +2544,47 @@ def HuiFu_YuanShi():
 def ZhuChengXu():
     """主程序入口"""
     JianCha_Python_HuanJing()
-    print("=" * 60)
-    print("  Cursor 汉化工具")
-    print(f"  时间: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    _PrintLn("=" * 60)
+    _PrintLn("Grok Build 汉化工具")
+    _PrintLn(f"时间: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     PingTai = "macOS" if Shi_MacOS() else ("Windows" if Shi_Windows() else sys.platform)
-    print(f"  系统: {PingTai}")
-    print(f"  安装: {CURSOR_AN_ZHUANG_LU_JING}")
-    print(f"  数据: {CURSOR_SHU_JU_LU_JING}")
-    print("=" * 60)
+    _PrintLn(f"系统: {PingTai}")
+    _PrintLn(f"安装: {CURSOR_AN_ZHUANG_LU_JING}")
+    _PrintLn(f"数据: {CURSOR_SHU_JU_LU_JING}")
+    _PrintLn("=" * 60)
 
     # 恢复模式
     if len(sys.argv) > 1 and sys.argv[1] in ('--restore', '--huifu'):
-        print("\n[模式] 恢复原始文件...")
+        _PrintLn("\n[模式] 恢复原始文件...")
         HuiFu_YuanShi()
         return
 
     # 仅修复校验（解决「安装已损坏」提示）
     if len(sys.argv) > 1 and sys.argv[1] in ('--fix-checksum', '--fix-jiaoyan', '--xiufu-jiaoyan'):
-        print("\n[模式] 修复 product.json 校验值...")
+        _PrintLn("\n[模式] 修复 product.json 校验值...")
         if GengXin_JiaoYan_Zhi():
-            print("\n[完成] 校验修复完成，请完全退出并重启 Cursor。")
+            _PrintLn("\n[完成] 校验修复完成，请完全退出并重启 Grok Build。")
         else:
-            print("\n[失败] 校验修复未完成，请查看上方提示。")
+            _PrintLn("\n[失败] 校验修复未完成，请查看上方提示。")
             sys.exit(1)
         return
 
-    # 检查 Cursor 安装目录
+    # 检查 Grok Build 安装目录
     LuJing_Html = HuoQu_HTML_LuJing()
     if not os.path.exists(LuJing_Html):
-        print(f"\n[错误] 未找到 workbench.html: {LuJing_Html}")
-        print(f"[提示] 请检查 CURSOR_AN_ZHUANG_LU_JING 是否正确: {CURSOR_AN_ZHUANG_LU_JING}")
+        _PrintLn(f"\n[错误] 未找到 workbench.html: {LuJing_Html}")
+        _PrintLn(f"[提示] 请检查 CURSOR_AN_ZHUANG_LU_JING 是否正确: {CURSOR_AN_ZHUANG_LU_JING}")
         sys.exit(1)
 
-    print("\n[步骤 1/4] 安装/更新官方简体中文语言包...")
+    _PrintLn("\n[步骤 1/4] 安装/更新官方简体中文语言包...")
     AnZhuang_GuanFang_YuYan_Bao()
 
-    print("\n[步骤 2/4] 更新 Cursor 私有扩展翻译桥接...")
+    _PrintLn("\n[步骤 2/4] 更新 Grok Build 私有扩展翻译桥接...")
     XieRu_KuoZhan_FanYi_QiaoJie()
 
     # 检查是否已注入
     if JianCha_YiZhuRu():
-        print("\n[步骤 3/4] 脚本已注入，正在更新...")
+        _PrintLn("\n[步骤 3/4] 脚本已注入，正在更新...")
         ShengJi_HTML_ZhuRu_If_Needed()
         XieRu_FanYi_JS()
         XieRu_NLS_Zh_JS()
@@ -2530,16 +2598,16 @@ def ZhuChengXu():
         ZhuRu_TuoPan_HanHua()
         ZhuRu_Bundle_HanHua()
         GengXin_JiaoYan_Zhi()
-        print("\n[完成] 语言包与脚本已更新！请完全退出并重启 Cursor 生效。")
+        _PrintLn("\n[完成] 语言包与脚本已更新！请完全退出并重启 Grok Build 生效。")
         return
 
     # 首次注入
-    print("\n[步骤 3/4] 创建备份并写入脚本...")
+    _PrintLn("\n[步骤 3/4] 创建备份并写入脚本...")
     ChuangJian_BeiFen()
     XieRu_FanYi_JS()
     XieRu_NLS_Zh_JS()
 
-    print("[步骤 4/4] 注入 HTML 引用...")
+    _PrintLn("[步骤 4/4] 注入 HTML 引用...")
     ZhuRu_HTML()
     QueBao_NLS_HTML_ZhuRu()
     XieRu_Molten_Zh_JS()
@@ -2548,17 +2616,21 @@ def ZhuChengXu():
     ZhuRu_Bundle_HanHua()
     GengXin_JiaoYan_Zhi()
 
-    print("\n" + "=" * 60)
-    print("  [完成] 语言包安装与汉化注入成功！")
-    print("  请完全退出并重启 Cursor 以查看效果。")
-    print("  如需恢复: python Cursor_Localization_Tool.py --restore")
-    print("  如需更新词典: 重新运行本脚本即可")
-    print("=" * 60)
+    _PrintLn("\n" + "=" * 60)
+    _PrintLn("[完成] 语言包安装与汉化注入成功！")
+    _PrintLn("请完全退出并重启 Grok Build 以查看效果。")
+    _PrintLn("如需恢复: python Cursor_Localization_Tool.py --restore")
+    _PrintLn("如需更新词典: 重新运行本脚本即可")
+    _PrintLn("=" * 60)
 
 
 if __name__ == '__main__':
-    if len(sys.argv) > 1 and sys.argv[1] == '--check-python':
-        JianCha_Python_HuanJing()
-        print("[检查] Python 环境正常:", sys.executable)
-        sys.exit(0)
-    ZhuChengXu()
+    try:
+        if len(sys.argv) > 1 and sys.argv[1] == '--check-python':
+            JianCha_Python_HuanJing()
+            _PrintLn("[检查] Python 环境正常:", sys.executable)
+            sys.exit(0)
+        ZhuChengXu()
+    except KeyboardInterrupt:
+        _PrintLn("\n[取消] 操作已中断。")
+        sys.exit(130)

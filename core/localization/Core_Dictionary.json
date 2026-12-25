@@ -1,6 +1,6 @@
 {
   "description": "Cursor 通用界面主词典。修改后重新运行 Cursor_Localization_Tool.py 注入生效。",
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-25",
   "sections": [
     {
       "id": "左侧导航栏",
@@ -10149,6 +10149,10 @@
           "连接中…"
         ],
         [
+          "Connecting…",
+          "连接中…"
+        ],
+        [
           "Select Folder",
           "选择文件夹"
         ],
@@ -11967,6 +11971,326 @@
         [
           "Toggle Render Whitespace",
           "切换渲染空白字符"
+        ]
+      ]
+    },
+    {
+      "id": "自定义页_快速输入_插件来源_补充",
+      "title": "自定义页_快速输入_插件来源_补充",
+      "entries": [
+        [
+          "Writes",
+          "写入"
+        ],
+        [
+          "Allow all",
+          "全部允许"
+        ],
+        [
+          "Use your skills with Cloud Agents",
+          "在云端智能体中使用你的技能"
+        ],
+        [
+          "Sync your local skills to use them with Cloud Agents. Any changes will update automatically.",
+          "同步你的本地技能，以便在云端智能体中使用。任何更改都会自动更新。"
+        ],
+        [
+          "Not now",
+          "暂不"
+        ],
+        [
+          "Syncing your skills…",
+          "正在同步你的技能…"
+        ],
+        [
+          "Moving your skills back to this machine…",
+          "正在将你的技能移回本机…"
+        ],
+        [
+          "Couldn't finish syncing your skills",
+          "未能完成技能同步"
+        ],
+        [
+          "Couldn't finish moving your skills back",
+          "未能完成将技能移回本机"
+        ],
+        [
+          "Your local skills are unchanged. Cancel, then try again.",
+          "本地技能未受影响。请取消后重试。"
+        ],
+        [
+          "Your synced skills are unchanged. Cancel, then try again.",
+          "已同步的技能未受影响。请取消后重试。"
+        ],
+        [
+          "No commands yet",
+          "暂无命令"
+        ],
+        [
+          "No hooks yet",
+          "暂无钩子"
+        ],
+        [
+          "No rules yet",
+          "暂无规则"
+        ],
+        [
+          "No subagents yet",
+          "暂无子智能体"
+        ],
+        [
+          "User Rules apply to all of your chats",
+          "用户规则适用于你的所有对话"
+        ],
+        [
+          "Enter Command Name",
+          "输入命令名称"
+        ],
+        [
+          "e.g., my-custom-command",
+          "例如：my-custom-command"
+        ],
+        [
+          "Command name",
+          "命令名称"
+        ],
+        [
+          "Please enter a name for the new command",
+          "请输入新命令的名称"
+        ],
+        [
+          "Command name cannot be empty",
+          "命令名称不能为空"
+        ],
+        [
+          "Command name can only contain lowercase letters, numbers, and hyphens",
+          "命令名称只能包含小写字母、数字和连字符"
+        ],
+        [
+          "A command with this name already exists",
+          "已存在同名命令"
+        ],
+        [
+          "New User Subagent",
+          "新建用户子智能体"
+        ],
+        [
+          "e.g., my-custom-subagent",
+          "例如：my-custom-subagent"
+        ],
+        [
+          "Enter a name for the new subagent",
+          "输入新子智能体的名称"
+        ],
+        [
+          "A subagent with this name already exists",
+          "已存在同名子智能体"
+        ],
+        [
+          "New User Skill",
+          "新建用户技能"
+        ],
+        [
+          "e.g., my-custom-skill",
+          "例如：my-custom-skill"
+        ],
+        [
+          "Enter a name for the new skill",
+          "输入新技能的名称"
+        ],
+        [
+          "Enter a name, or paste an install command from skills.sh",
+          "输入名称，或粘贴来自 skills.sh 的安装命令"
+        ],
+        [
+          "e.g., my-custom-skill or npx skills add owner/repo",
+          "例如：my-custom-skill 或 npx skills add owner/repo"
+        ],
+        [
+          "A skill with this name already exists",
+          "已存在同名技能"
+        ],
+        [
+          "Add plugin source",
+          "添加插件来源"
+        ],
+        [
+          "From Marketplace",
+          "从市场"
+        ],
+        [
+          "From GitHub Repository",
+          "从 GitHub 仓库"
+        ],
+        [
+          "From Local Repository",
+          "从本地仓库"
+        ],
+        [
+          "Manage in Dashboard",
+          "在控制面板中管理"
+        ],
+        [
+          "Published",
+          "已发布"
+        ],
+        [
+          "Publish Skill",
+          "发布技能"
+        ],
+        [
+          "Unpublish Skill",
+          "取消发布技能"
+        ],
+        [
+          "Sync changes",
+          "同步更改"
+        ],
+        [
+          "Copy link",
+          "复制链接"
+        ],
+        [
+          "Rule saved",
+          "规则已保存"
+        ]
+      ]
+    },
+    {
+      "id": "市场_插件来源_导入与创建",
+      "title": "市场_插件来源_导入与创建",
+      "entries": [
+        [
+          "Grok Build Marketplace",
+          "Grok Build 市场"
+        ],
+        [
+          "Cursor Marketplace",
+          "Grok Build 市场"
+        ],
+        [
+          "Add Marketplace",
+          "添加市场"
+        ],
+        [
+          "New Team Marketplace",
+          "新建团队市场"
+        ],
+        [
+          "Import GitHub Repo",
+          "导入 GitHub 仓库"
+        ],
+        [
+          "Import Local Folder",
+          "导入本地文件夹"
+        ],
+        [
+          "Admin Managed",
+          "管理员托管"
+        ],
+        [
+          "Remove marketplace?",
+          "移除市场？"
+        ],
+        [
+          "This marketplace will be removed from your account. The source repository won't be affected.",
+          "此市场将从你的账户中移除，源仓库不受影响。"
+        ],
+        [
+          "Removing",
+          "正在移除"
+        ],
+        [
+          "Import Marketplace",
+          "导入市场"
+        ],
+        [
+          "Marketplace repository URL",
+          "市场仓库 URL"
+        ],
+        [
+          "Team Access",
+          "团队访问权限"
+        ],
+        [
+          "or",
+          "或"
+        ],
+        [
+          "Local folder",
+          "本地文件夹"
+        ],
+        [
+          "Path to a local marketplace folder",
+          "本地市场文件夹的路径"
+        ],
+        [
+          "Choose folder…",
+          "选择文件夹…"
+        ],
+        [
+          "Importing…",
+          "正在导入…"
+        ],
+        [
+          "Failed to import marketplace.",
+          "导入市场失败。"
+        ],
+        [
+          "e.g. My Team Plugins",
+          "例如：我的团队插件"
+        ],
+        [
+          "Description",
+          "描述"
+        ],
+        [
+          "What is this marketplace for?",
+          "这个市场是做什么用的？"
+        ],
+        [
+          "Creating…",
+          "正在创建…"
+        ],
+        [
+          "Failed to create marketplace.",
+          "创建市场失败。"
+        ],
+        [
+          "Personal",
+          "个人"
+        ],
+        [
+          "Add to Marketplace",
+          "添加到市场"
+        ],
+        [
+          "Add to marketplace",
+          "添加到市场"
+        ],
+        [
+          "MCP Server",
+          "MCP 服务器"
+        ],
+        [
+          "Plugin",
+          "插件"
+        ],
+        [
+          "Search plugins",
+          "搜索插件"
+        ],
+        [
+          "No plugins found",
+          "未找到插件"
+        ],
+        [
+          "Marketplace name",
+          "市场名称"
+        ],
+        [
+          "Marketplace name cannot be empty.",
+          "市场名称不能为空。"
         ]
       ]
     }

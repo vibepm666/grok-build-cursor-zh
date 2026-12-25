@@ -1,6 +1,6 @@
 {
   "description": "动态文本正则替换（MoShi_FanYi）。",
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-25",
   "patterns": [
     {
       "regex": "^(\\d+) requests? remaining$",
@@ -1386,6 +1386,16 @@
       "regex": "^Choose Origin \\(([^)]+)\\) or GitHub for GitHub pull request links on web and desktop$",
       "flags": "i",
       "replacement": "选择 Origin ($1) 或 GitHub 作为网页和桌面端的 GitHub 拉取请求链接"
+    },
+    {
+      "regex": "^(\\d+)\\s*个工具\\s+enabled\\b",
+      "flags": "i",
+      "replacement": "已启用 $1 个工具"
+    },
+    {
+      "regex": "^(\\d+)\\s*个工具,\\s*(\\d+)\\s*(?:resources?|个资源)\\s+enabled\\b",
+      "flags": "i",
+      "replacement": "已启用 $1 个工具，$2 个资源"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "description": "设置页等长句的部分匹配替换（TiHuan_BuFen_WenBen）。修改后重新运行 Cursor_Localization_Tool.py 注入生效。",
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2026-12-25",
   "entries": [
     [
       "Upgrade to ",
@@ -965,6 +965,58 @@
     [
       " extensions",
       " 扩展"
+    ],
+    [
+      "Commands are reusable prompts you invoke with",
+      "命令是可复用的提示词，可通过"
+    ],
+    [
+      "to standardize common workflows across your team.",
+      "调用，用于在团队中标准化常见工作流。"
+    ],
+    [
+      "User Rules apply to all of your chats",
+      "用户规则适用于你的所有对话"
+    ],
+    [
+      "Enter a name for the new subagent",
+      "输入新子智能体的名称"
+    ],
+    [
+      "Enter a name for the new skill",
+      "输入新技能的名称"
+    ],
+    [
+      "Enter a name, or paste an install command from skills.sh",
+      "输入名称，或粘贴来自 skills.sh 的安装命令"
+    ],
+    [
+      "Please enter a name for the new command",
+      "请输入新命令的名称"
+    ],
+    [
+      "A subagent with this name already exists",
+      "已存在同名子智能体"
+    ],
+    [
+      "A skill with this name already exists",
+      "已存在同名技能"
+    ],
+    [
+      "A command with this name already exists",
+      "已存在同名命令"
+    ],
+    [
+      "Command name cannot be empty",
+      "命令名称不能为空"
+    ],
+    [
+      "Command name can only contain lowercase letters, numbers, and hyphens",
+      "命令名称只能包含小写字母、数字和连字符"
+    ],
+    [
+      "Slug: ",
+      "标识："
     ]
   ]
 }

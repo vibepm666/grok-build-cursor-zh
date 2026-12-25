@@ -306,7 +306,7 @@
 <div class="page">
 <article class="markdown-body"><h1>Grok Build 深度汉化工具分享：一键把界面变成中文</h1>
 <blockquote>
-<p><strong>更名说明：</strong>Cursor 已更名为 Grok Build，本工具随之更名（原名「Cursor 深度汉化工具」）。脚本文件名、环境变量（如 <code>CURSOR_INSTALL_DIR</code>）及默认安装路径（如 <code>Cursor.exe</code>、<code>%APPDATA%\Cursor</code>）暂未变动，请以本机实际安装为准。</p>
+<p><strong>更名说明：</strong>Cursor 已更名为 Grok Build，本工具随之更名（原名「Cursor 深度汉化工具」）。</p>
 </blockquote>
 <blockquote>
 <p><strong>💡操作提示：</strong>本工具面向日常使用 Grok Build 的用户，在不修改 Grok Build 核心程序的前提下，将界面中的英文菜单、按钮、提示和说明替换为中文，降低阅读和操作成本。<strong>目前官方智能体模式（Agent）已自带中文语言，本工具当前主要针对 IDE 编辑器模式（Editor）进行深度汉化</strong>（并对少量残留英文提供补充翻译）。</p>
@@ -328,52 +328,45 @@
 <ul>
 <li><strong>自动安装VSCode汉化包</strong>：一键自动安装VSCode汉化扩展（覆盖标准菜单、通用设置等），如有更新，将自动根据版本下载匹配的语言包并安装，省去自己去扩展市场手动搜索、安装语言包的步骤。</li>
 <li><strong>双层汉化，覆盖面更全</strong>：通过注入脚本 + 本地词典，完整翻译 Grok Build 专有界面，例如智能体侧栏、Grok Build 设置（账户 / 模型 / 规则 / MCP）、插件市场、欢迎页、Git 面板及部分通知弹窗等。</li>
-<li><strong>不改动核心程序，可一键还原</strong>：只修改工作台相关文件（如 <code>workbench.html</code>），需要英文时运行「取消汉化」脚本即可恢复，已装的VsCode<strong>汉化包</strong>可保留。</li>
-<li><strong>维护成本低</strong>：Grok Build 小版本更新后若有个别位置变回英文，再运行一次启动脚本即可，一般无需重装软件。</li>
+<li><strong>不改动核心程序，可一键还原</strong>：只修改工作台相关文件（如 <code>workbench.html</code>），需要英文时运行「取消汉化」即可恢复，已装的VsCode<strong>汉化包</strong>可保留。</li>
+<li><strong>维护成本低</strong>：Grok Build 小版本更新后若有个别位置变回英文，再运行一次启动工具即可，一般无需重装软件。</li>
 <li><strong>其它说明</strong>：日常点得到的界面大多已是中文；个别菜单、动态文案或新版本新增词条可能仍为英文，可在词典中补充后重新注入。Agent 对话与模型生成内容不属于界面汉化范围。</li>
 </ul>
 <hr>
 <h2>如何使用</h2>
-<h3>环境要求</h3>
-<p>汉化工具依赖 <strong>Python 3.8+</strong>（Windows 通过 <code>启动汉化_Win.bat</code> 调用，Mac/Linux 通过 shell 脚本调用）。</p>
+<p>需要本机安装 <strong>Python 3.8+</strong>。</p>
 <ol>
-<li>下载并解压汉化工具（内含 <code>启动汉化_Win.bat</code> / <code>启动汉化_Mac.sh</code> 等）。</li>
-<li><strong>Windows</strong>：双击 <code>启动汉化_Win.bat</code>。<strong>Mac / Linux</strong>：在终端执行 <code>启动汉化_Mac.sh</code>。</li>
-<li>脚本会安装语言包并注入汉化，按提示可选打开 Grok Build。</li>
-<li><strong>完全退出并重启</strong> Grok Build（不要只重载窗口）。</li>
+<li>下载并解压汉化工具。</li>
+<li><strong>Windows</strong> 双击 <code>启动工具.cmd</code>；<strong>macOS</strong> 双击 <code>启动工具.command</code>。</li>
+<li>按菜单提示输入数字选择操作：<code>1</code> 启动汉化、<code>2</code> 取消汉化、<code>3</code> 修复校验、<code>Q</code> 退出。</li>
+<li>启动汉化完成后，按提示可选择是否打开 Grok Build；<strong>完全退出并重启</strong> Grok Build（不要只重载窗口）即可生效。</li>
 </ol>
-<p><strong>Mac在终端中运行汉化脚本：</strong></p>
-<ol>
-<li>打开<strong>终端</strong>：按 <code>Cmd + 空格</code>，输入「终端」后回车。</li>
-<li>在终端输入 <code>bash</code>加空格，再把 <code>启动汉化_Mac.sh</code> 拖入窗口补全路径后回车，输入<code>Y</code>进行汉化。</li>
-</ol>
-<p><strong>若安装后顶部菜单仍为英文</strong>，请手动切换显示语言：</p>
+<blockquote>
+<p>macOS 若提示没有执行权限，在终端执行一次 <code>chmod +x 启动工具.command</code> 后再双击；或直接在终端运行 <code>zsh 启动工具.command</code>。</p>
+</blockquote>
+<p><strong>若安装后顶部菜单仍为英文</strong>，手动切换显示语言：</p>
 <ol>
 <li>按 <code>Ctrl+Shift+P</code>（macOS：<code>Cmd+Shift+P</code>）打开<strong>命令面板</strong></li>
 <li>输入 <code>Configure Display Language</code>，选择 <strong>配置显示语言</strong></li>
-<li>在列表中选择 <strong>中文(简体)</strong>（<code>zh-cn</code>）</li>
+<li>选择 <strong>中文(简体)</strong>（<code>zh-cn</code>）</li>
 <li>按提示<strong>完全退出并重启</strong> Grok Build</li>
 </ol>
 <hr>
 <h2>恢复英文</h2>
-<p>Windows 双击 <code>取消汉化_Win.bat</code>； Mac / Linux 运行 <code>取消汉化_Mac.sh</code>；</p>
-<p>同样要完全退出并重启。语言包会保留，只是撤销注入、恢复备份文件。</p>
+<p>双击对应的启动工具，输入 <code>2</code> 选择「取消汉化」，完成后完全退出并重启 Grok Build。语言包会保留，只撤销汉化注入并恢复备份文件。</p>
 <hr>
 <h2>常见问题</h2>
 <ul>
-<li><strong>更新 Grok Build 后汉化失效了</strong>：重新再运行一次汉化脚本即可。</li>
-<li><strong>已经执行汉化但是没有生效</strong>：确认已完全重启了 Grok Build。</li>
-<li><strong>运行脚本报错 / 弹出 Microsoft Store / 汉化无输出</strong>：通常是未安装真正的 Python。运行 <code>where python</code>，若路径含 <code>Microsoft\WindowsApps</code>，请从 <a href="https://www.python.org/downloads/">python.org</a> 安装 Python 3 并勾选 <strong>Add python.exe to PATH</strong>，或执行 <code>winget install Python.Python.3.12</code>；安装后重开终端，用 <code>python --version</code> 确认。</li>
-<li><strong>提示「安装已损坏 / installation appears to be corrupt」</strong>：汉化会修改 <code>workbench.html</code>，Grok Build 还会校验 <code>product.json</code> 中的<strong>全部</strong> checksum（约 6 个核心文件）。请运行 <code>修复校验_Win.bat</code>（Mac/Linux 用 <code>修复校验_Mac.sh</code>），或执行 <code>python Cursor_Localization_Tool.py --fix-checksum</code>。若提示权限不足，Windows 请右键<strong>以管理员身份运行</strong>；完成后完全退出并重启 Grok Build。</li>
-<li><strong>汉化后顶部菜单仍是英文</strong>：按 <code>Ctrl+Shift+P</code>（Mac 用 <code>Cmd+Shift+P</code>）→ 输入「Configure Display Language」→ 选 <strong>中文(简体) / zh-cn</strong> → 再完全重启一次。如果没有中文(简体)选项，在扩展市场中搜索并“ Chinese (Simplified) Language Pack"后重新设置。</li>
-<li>用记事本打开目录中的 <code>启动汉化_Win.bat</code>，在 <code>cd /d "%~dp0"</code>后面增加一行，指定 Grok Build 安装目录，保存后重新运行启动脚本。</li>
-<pre style="white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; max-width: 100%;"><code class="language-bat" style="display: block; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; max-width: 100%;">
-set "CURSOR_INSTALL_DIR=D:\Program Files\cursor"   # 含 Cursor.exe 的安装文件夹
-</code></pre>
-</li>
-<li><strong>执行脚本时仍然出错</strong>：直接将汉化脚本拖入到 Grok Build 的对话框中，发送：
-<pre style="white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; max-width: 100%;"><code class="language-bat" style="display: block; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; max-width: 100%;">
-我需要安装这个汉化工具，汉化时出现了报错，帮我检查并重新执行脚本，我安装目录是：XXX
+<li><strong>更新 Grok Build 后汉化失效</strong>：重新运行启动工具，选择 <code>1</code> 启动汉化即可。</li>
+<li><strong>执行后没有生效</strong>：确认已<strong>完全退出并重启</strong> Grok Build。</li>
+<li><strong>提示找不到 Python / 弹出 Microsoft Store / 无输出</strong>：请从 <a href="https://www.python.org/downloads/">python.org</a> 安装 Python 3（勾选 <strong>Add python.exe to PATH</strong>），或执行 <code>winget install Python.Python.3.12</code>，安装后重开终端再运行启动工具。</li>
+<li><strong>提示「安装已损坏 / installation appears to be corrupt」</strong>：运行启动工具选择 <code>3</code> 修复校验即可；若提示权限不足，Windows 请右键启动工具选择<strong>以管理员身份运行</strong>，完成后完全退出并重启 Grok Build。</li>
+<li><strong>汉化后顶部菜单仍是英文</strong>：按上方切换显示语言的方法设置；若没有中文(简体)选项，在扩展市场搜索并安装 <strong>Chinese (Simplified) Language Pack</strong> 后再设置。</li>
+<li><strong>系统托盘右键菜单仍是英文</strong>：以管理员身份重新运行启动工具并选择 <code>1</code> 启动汉化，然后完全退出 Grok Build（包括托盘图标）再打开。</li>
+<li><strong>找不到安装目录</strong>：运行启动工具选择对应功能后，按提示把 Grok Build 安装文件夹（macOS 为 <code>Cursor.app</code>）拖入窗口或粘贴路径，回车确认即可。</li>
+<li><strong>仍然无法解决</strong>：把报错信息和安装目录发给 Grok Build 对话，例如：
+<pre style="white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; max-width: 100%;"><code class="language-text" style="display: block; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; max-width: 100%;">
+我需要安装这个汉化工具，汉化时出现了报错，帮我检查并重新执行，我的安装目录是：XXX
 </code></pre>
 </li>
 </ul>
